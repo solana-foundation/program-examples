@@ -51,6 +51,7 @@ jobs:
           done
 
       - name: Verify audits pass
+        continue-on-error: true
         run: |
           status=0
           for lock in $(git ls-files '*Cargo.lock'); do
@@ -69,6 +70,6 @@ jobs:
           commit-message: 'fix(deps): resolve pnpm and cargo audit advisories'
           title: 'fix(deps): resolve pnpm and cargo audit advisories'
           body: |
-            Automated by the `Audit Fix` workflow: `pnpm audit --fix` and `cargo update -p --recursive` across every project lockfile, then the audits re-run clean.
+            Automated by the `Audit Fix` workflow: `pnpm audit --fix` and `cargo update -p --recursive` across every project lockfile, then the audits re-run; anything still flagged has no compatible fix yet and is listed in the `Verify audits pass` step.
 
             Approve the pending workflow runs to start CI, and review forced overrides for major-version jumps before merging.
