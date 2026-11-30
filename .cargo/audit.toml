@@ -1,0 +1,7 @@
+[advisories]
+ignore = [
+    # curve25519-dalek 3.x/4.x are pinned by the Solana crates; the fix is 5.1.0. Only the
+    # AVX-512 backend is affected, which needs a nightly build (4.x) or the simd_backend
+    # feature (3.x); remove once Solana moves to dalek 5.x.
+    "RUSTSEC-2026-0620",
+]
