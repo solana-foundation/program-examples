@@ -336,6 +336,12 @@ Add, subtract, and scalar-multiply BLS12-381 G1 and G2 points with the `sol_curv
 
 [pinocchio](./cryptography/bls12-381/pinocchio)
 
+### Migrating from BN254 to BLS12-381
+
+BN254 and BLS12-381 versions of a BLS multisig, a Groth16 verifier and two Poseidon patterns, so a diff shows every change.
+
+[pinocchio](./cryptography/bn254-to-bls12-381)
+
 ## Oracles
 
 ### pyth

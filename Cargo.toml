@@ -49,6 +49,14 @@ members = [
     # cryptography
     "cryptography/bls12-381/pinocchio/program",
     "cryptography/bn254/pinocchio/program",
+    "cryptography/bn254-to-bls12-381/bls-multisig/before/pinocchio/program",
+    "cryptography/bn254-to-bls12-381/bls-multisig/after/pinocchio/program",
+    "cryptography/bn254-to-bls12-381/groth16/before/pinocchio/program",
+    "cryptography/bn254-to-bls12-381/groth16/after/pinocchio/program",
+    "cryptography/bn254-to-bls12-381/poseidon/before/pinocchio/program",
+    "cryptography/bn254-to-bls12-381/poseidon/after/pinocchio/program",
+    "cryptography/bn254-to-bls12-381/poseidon-onchain/before/pinocchio/program",
+    "cryptography/bn254-to-bls12-381/poseidon-onchain/after/pinocchio/program",
 
     # tokens
     "tokens/create-token/native/program",
@@ -129,3 +137,4 @@ solana-signer = "3.0.1"
 solana-transaction = "4.3.0"
 solana-transaction-error = "3.4.0"
 solana-address = { version = "2.7.0", features = ["curve25519", "decode"] }
+solana-define-syscall = "5.4.0"
