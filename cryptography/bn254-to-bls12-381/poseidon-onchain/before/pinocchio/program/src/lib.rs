@@ -41,9 +41,12 @@ pub fn process_instruction(
     let [commitment, committer, ..] = accounts else {
         return Err(ProgramError::NotEnoughAccountKeys);
     };
+    // Only this program can write accounts it owns, so the stored committer and commitment came
+    // from `commit`.
     if !commitment.owned_by(program_id) || commitment.data_len() != ADDRESS + SCALAR {
         return Err(Error::InvalidCommitmentAccount.into());
     }
+    // Both instructions act for the committer, so the committer must sign.
     if !committer.is_signer() {
         return Err(ProgramError::MissingRequiredSignature);
     }
@@ -61,11 +64,15 @@ pub fn process_instruction(
 /// zeros until committed.
 /// Input: `commitment (32 bytes)`.
 fn commit(account: &mut AccountView, committer: &Address, input: &[u8]) -> ProgramResult {
+    // Without the commitment account's own signature, anyone who sees it created could commit into it
+    // first and lock its holder out.
     if !account.is_signer() {
         return Err(ProgramError::MissingRequiredSignature);
     }
     let commitment: &[u8; SCALAR] = input.try_into().map_err(|_| Error::InvalidInputLength)?;
     let mut data = account.try_borrow_mut()?;
+    // A commitment is set once; overwriting it would let the committer change the value after seeing
+    // others' moves.
     if data.iter().any(|&byte| byte != 0) {
         return Err(Error::AlreadyCommitted.into());
     }
@@ -83,11 +90,14 @@ fn reveal(account: &AccountView, committer: &Address, input: &[u8]) -> ProgramRe
         value.try_into().map_err(|_| Error::InvalidInputLength)?,
         salt.try_into().map_err(|_| Error::InvalidInputLength)?,
     ];
+    // `x` and `x + MODULUS` hash to the same value, so accepting both would give two openings of one
+    // commitment.
     if inputs.iter().any(|scalar| scalar >= &poseidon::MODULUS) {
         return Err(Error::InputNotCanonical.into());
     }
     let data = account.try_borrow()?;
     let (stored_committer, commitment) = data.split_at(ADDRESS);
+    // Only the committer can open the commitment, so a copied reveal from another account fails.
     if stored_committer != committer.as_array() {
         return Err(Error::WrongCommitter.into());
     }

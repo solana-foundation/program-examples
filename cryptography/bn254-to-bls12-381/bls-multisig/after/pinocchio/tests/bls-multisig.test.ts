@@ -98,36 +98,42 @@ describe('bls multisig', () => {
         console.log(`      verify, ${v.pubkeys.length} signers: ${result.computeUnitsConsumed()} CU`);
     });
 
+    // Replay: a signature over one message must not approve another.
     it('rejects the signature for a different message', async () => {
         const result = await verify(v.aggregateSignature, v.negatedOtherMessageHash, v.pubkeys);
 
         assertFails(result, ERR_AGGREGATE_VERIFY_FAILED);
     });
 
+    // A signature from all signers must not pass for a smaller key set.
     it('rejects the signature when one signer key is missing', async () => {
         const result = await verify(v.aggregateSignature, v.negatedMessageHash, v.pubkeys.slice(0, 2));
 
         assertFails(result, ERR_AGGREGATE_VERIFY_FAILED);
     });
 
+    // Forgery: e(O, Q) == 1, so an identity signature would pass for any message.
     it('rejects an identity signature', async () => {
         const result = await verify(v.identityG1, v.negatedMessageHash, v.pubkeys);
 
         assertFails(result, ERR_IDENTITY_POINT);
     });
 
+    // Forgery: an identity hash makes the pairing product 1 without a signature.
     it('rejects an identity message hash', async () => {
         const result = await verify(v.aggregateSignature, v.identityG1, v.pubkeys);
 
         assertFails(result, ERR_IDENTITY_POINT);
     });
 
+    // Forgery: keys that cancel out give an identity aggregate that any signature can match.
     it('rejects keys that sum to the identity', async () => {
         const result = await verify(v.aggregateSignature, v.negatedMessageHash, [v.pubkeys[0], v.negatedFirstPubkey]);
 
         assertFails(result, ERR_IDENTITY_POINT);
     });
 
+    // Malformed keys are rejected by the syscall, not silently accepted.
     it('rejects a key that is not on the curve', async () => {
         const malformed = v.pubkeys[1].slice();
         malformed[malformed.length - 1] ^= 1;
@@ -140,12 +146,14 @@ describe('bls multisig', () => {
         assertFails(result, ERR_SYSCALL_FAILED);
     });
 
+    // Small-subgroup keys could cancel out other keys; the pairing rejects them.
     it('rejects a key outside the prime-order subgroup', async () => {
         const result = await verify(v.aggregateSignature, v.negatedMessageHash, [v.pubkeys[0], OFF_SUBGROUP_G2]);
 
         assertFails(result, ERR_SYSCALL_FAILED);
     });
 
+    // Trailing or missing bytes must not shift how points are read.
     it('rejects input that is not whole points', async () => {
         const truncated = v.pubkeys[2].subarray(1);
         assertFails(

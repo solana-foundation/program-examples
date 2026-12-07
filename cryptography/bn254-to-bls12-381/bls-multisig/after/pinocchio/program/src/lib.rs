@@ -10,10 +10,14 @@ pinocchio::entrypoint!(process_instruction);
 
 nostd_panic_handler!();
 
+/// Uncompressed points: G1 is `x ‖ y`, 48 bytes each (32 on BN254); G2 coordinates are pairs of field elements.
 pub const G1_POINT: usize = 96;
 pub const G2_POINT: usize = 192;
 
+/// The Zcash encoding marks the identity with this bit in the first byte. BN254 uses all zeros instead.
 const INFINITY_FLAG: u8 = 0x40;
+/// The pairing returns the full 576-byte GT element instead of BN254's 32-byte flag: the product
+/// of pairings is 1 when the result is 575 zero bytes followed by `0x01`.
 const PAIRING_RESULT: usize = 576;
 const PAIRING_TRUE: [u8; PAIRING_RESULT] = {
     let mut one = [0u8; PAIRING_RESULT];
@@ -62,6 +66,7 @@ pub fn process_instruction(_program_id: &Address, _accounts: &mut [AccountView],
 
     let aggregate_pubkey = aggregate_pubkeys(pubkeys)?;
     // e(O, Q) == 1 for every Q, so an identity input passes without anyone signing.
+    // Keys that cancel out (pk and -pk) also sum to the identity, so check the aggregate too.
     if is_identity(signature) || is_identity(negated_message_hash) || is_identity(&aggregate_pubkey) {
         return Err(Error::IdentityPoint.into());
     }
@@ -71,6 +76,7 @@ pub fn process_instruction(_program_id: &Address, _accounts: &mut [AccountView],
     Ok(())
 }
 
+/// Sums the keys: the aggregate signature verifies against the sum of the keys that signed.
 fn aggregate_pubkeys(pubkeys: &[u8]) -> Result<[u8; G2_POINT], ProgramError> {
     let (first, rest) = pubkeys.split_first_chunk::<G2_POINT>().ok_or(Error::InvalidInputLength)?;
     let mut aggregate = *first;
@@ -82,12 +88,16 @@ fn aggregate_pubkeys(pubkeys: &[u8]) -> Result<[u8; G2_POINT], ProgramError> {
     Ok(aggregate)
 }
 
-/// Checks `e(signature, G2) · e(-H(m), aggregate_pubkey) == 1`.
+/// Checks `e(signature, G2) · e(-H(m), aggregate_pubkey) == 1`, which is the same as
+/// `e(signature, G2) == e(H(m), aggregate_pubkey)`: each signer signed `H(m)` with the secret
+/// behind its key. The client negates `H(m)` so one pairing call checks both sides as a product.
 fn pairing_check(
     signature: &[u8; G1_POINT],
     negated_message_hash: &[u8; G1_POINT],
     aggregate_pubkey: &[u8; G2_POINT],
 ) -> Result<bool, ProgramError> {
+    // BLS12-381 takes all G1 points in one array and all G2 points in another, in matching order,
+    // instead of BN254's interleaved pairs.
     let mut g1_points = [0u8; G1_POINT * 2];
     g1_points[..G1_POINT].copy_from_slice(signature);
     g1_points[G1_POINT..].copy_from_slice(negated_message_hash);
@@ -101,10 +111,15 @@ fn pairing_check(
     Ok(result == PAIRING_TRUE)
 }
 
+/// The identity has the `0x40` flag set. All zeros is not a valid BLS12-381 point, but rejecting it
+/// here returns the same error as the BN254 version.
 fn is_identity(point: &[u8]) -> bool {
     point[0] & INFINITY_FLAG != 0 || point.iter().all(|&byte| byte == 0)
 }
 
+/// BLS12-381 passes the two inputs as separate pointers instead of BN254's one concatenated buffer.
+/// Addition checks that points are on the curve, not that they are in the prime-order subgroup; the
+/// pairing does that check.
 #[inline(always)]
 fn curve_group_op(
     curve_id: u64,

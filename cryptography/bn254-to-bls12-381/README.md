@@ -12,11 +12,11 @@ diff -r -x node_modules -x fixtures poseidon-onchain/before/pinocchio poseidon-o
 | Example                                | Use it if your program                                                 | What it does                                                                      |
 | -------------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | [bls-multisig](./bls-multisig)         | adds G2 keys and checks a pairing to verify BLS signatures             | Verifies an aggregate BLS signature against public keys passed in the instruction |
-| [groth16](./groth16)                   | verifies Groth16 proofs, for example with `groth16-solana`             | Verifies a Groth16 proof against a verifying key stored in an account             |
+| [groth16](./groth16)                   | verifies Groth16 proofs, for example with `groth16-solana`             | Verifies a Groth16 proof against a verifying key compiled into the program        |
 | [poseidon](./poseidon)                 | passes a `sol_poseidon` hash to a proof as a public input              | Verifies a Groth16 proof bound to the signer; the hash moves into the circuit     |
 | [poseidon-onchain](./poseidon-onchain) | stores or compares a `sol_poseidon` hash, such as a commitment or root | Checks a revealed value and salt against a stored Poseidon commitment             |
 
-The BLS12-381 syscalls ([SIMD-0388](https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0388-bls12-381-syscalls.md)) are active on mainnet-beta, testnet and devnet. There is no program-side BLS12-381 crate like `solana-bn254` yet, so the `after` programs call the syscalls from `solana_define_syscall::definitions` with the big-endian curve ids from `solana_define_syscall::curve_constants`.
+The BLS12-381 syscalls ([SIMD-0388](https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0388-bls12-381-syscalls.md)) are active on mainnet-beta, testnet and devnet. A program-side crate, [`solana-bls12-381`](https://github.com/anza-xyz/solana-sdk/tree/master/bls12-381), is in the Solana SDK but not yet published to crates.io. Until it is, these examples call the syscalls directly, from `solana_define_syscall::definitions` with the big-endian curve ids from `solana_define_syscall::curve_constants`; switch to the crate once it is released.
 
 ## Syscall mapping
 
@@ -39,8 +39,8 @@ Measured in LiteSVM with the tests in each folder:
 | Program                  | BN254  | BLS12-381 |
 | ------------------------ | ------ | --------- |
 | BLS multisig, 3 signers  | 50,408 | 39,248    |
-| Groth16, 2 public inputs | 82,638 | 74,819    |
-| Poseidon, bound proof    | 87,939 | 84,690    |
+| Groth16, 2 public inputs | 82,390 | 74,523    |
+| Poseidon, bound proof    | 87,607 | 84,323    |
 | On-chain Poseidon reveal | 1,120  | 1,238,837 |
 
 Each extra signer adds one G2 addition. Each extra public input adds one G1 multiplication and one G1 addition. The Poseidon programs verify a Groth16 proof with 3 public inputs on BN254 (2 plus the hash) and 4 on BLS12-381 (2 plus the halves), and the BN254 one also calls `sol_poseidon`.

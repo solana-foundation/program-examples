@@ -17,7 +17,7 @@ Steps, in the order they appear in [`program/src/lib.rs`](./after/pinocchio/prog
 5. **Pairing.** Op 3 takes interleaved `G1 ‖ G2` pairs and returns 32 bytes. `sol_curve_pairing_map(BLS12_381_BE, 2, g1s, g2s, out)` takes the G1 and G2 points in two arrays and returns a 576-byte GT element, where 575 zero bytes followed by `0x01` means the check passed.
 6. **Client.** Signers need new BLS12-381 keys. Hash messages with `bls12_381.shortSignatures.hash(message, 'BLS_SIG_BLS12381G1_XMD:SHA-256_SSWU_RO_POP_')` from `@noble/curves`. Points are uncompressed Zcash big-endian, the output of `toBytes(false)`.
 
-One verify transaction fits 7 BN254 keys or 4 BLS12-381 keys. A program that stores G2 keys needs 192 bytes per key instead of 128.
+One verify transaction fits 7 BN254 keys or 4 BLS12-381 keys. A program that stores G2 keys needs 192 bytes per key instead of 128. Programs free to change layout can put keys in G1 and signatures in G2 (ciphersuite `BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_POP_`): 96-byte keys, 7 per transaction instead of 4, as Alpenglow does.
 
 ## What the program does not check
 

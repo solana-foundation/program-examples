@@ -11,6 +11,7 @@ const PARTIAL_ROUNDS: usize = 57;
 type Fe = [u32; 8];
 
 const P: Fe = limbs(&MODULUS);
+/// `2^512 mod p`: multiplying by it converts a value into Montgomery form.
 const R2: Fe = limbs(&from_hex("0748d9d99f59ff1105d314967254398f2b6cedcb87925c23c999e990f3f29c6d"));
 const ONE: Fe = [1, 0, 0, 0, 0, 0, 0, 0];
 
@@ -19,6 +20,8 @@ const ONE: Fe = [1, 0, 0, 0, 0, 0, 0, 0];
 /// The state starts as `[0, inputs[0], inputs[1]]` and the hash is `state[1]`, the same value as
 /// the arkworks Poseidon CRH. Inputs and output are 32-byte big-endian scalars below `MODULUS`.
 pub fn hash(inputs: &[[u8; 32]; 2]) -> Result<[u8; 32], ProgramError> {
+    // Each round adds the round constants, applies the x^5 S-box (to all three elements in full rounds,
+    // only the first in partial rounds) and mixes the state with the MDS matrix.
     let mut state = [[0; 8], mul(&limbs(&inputs[0]), &R2), mul(&limbs(&inputs[1]), &R2)];
     for (round, constants) in ROUND_CONSTANTS.chunks_exact(3).enumerate() {
         for (x, c) in state.iter_mut().zip(constants) {
@@ -34,6 +37,7 @@ pub fn hash(inputs: &[[u8; 32]; 2]) -> Result<[u8; 32], ProgramError> {
             add(&add(&mul(&row[0], &state[0]), &mul(&row[1], &state[1])), &mul(&row[2], &state[2]))
         });
     }
+    // Multiplying by 1 in Montgomery form converts the result back to a plain integer.
     Ok(to_bytes(&mul(&state[1], &ONE)))
 }
 
@@ -73,6 +77,7 @@ const fn mul(a: &Fe, b: &Fe) -> Fe {
     subtract_p_if_above([t[0], t[1], t[2], t[3], t[4], t[5], t[6], t[7]])
 }
 
+/// `a + b mod p`. Both inputs are below p, so the sum is below 2p and one subtraction reduces it.
 const fn add(a: &Fe, b: &Fe) -> Fe {
     let mut r = [0u32; 8];
     let mut carry = 0u64;
@@ -86,6 +91,7 @@ const fn add(a: &Fe, b: &Fe) -> Fe {
     subtract_p_if_above(r)
 }
 
+/// Subtracts p when `a >= p`, keeping every element below p.
 const fn subtract_p_if_above(a: Fe) -> Fe {
     let mut i = 8;
     while i > 0 {
@@ -145,6 +151,7 @@ const fn from_hex(hex: &str) -> [u8; 32] {
     bytes
 }
 
+/// Converts the constants to Montgomery form at compile time.
 const fn montgomery<const N: usize>(hex: [&str; N]) -> [Fe; N] {
     let mut r = [[0u32; 8]; N];
     let mut i = 0;

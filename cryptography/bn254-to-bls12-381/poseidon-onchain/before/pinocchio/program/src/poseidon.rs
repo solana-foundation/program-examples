@@ -6,7 +6,8 @@ pub const MODULUS: [u8; 32] = [
     0x48, 0x79, 0xb9, 0x70, 0x91, 0x43, 0xe1, 0xf5, 0x93, 0xf0, 0x00, 0x00, 0x01,
 ];
 
-/// Poseidon over the BN254 scalar field with the circom parameters, through `sol_poseidon`.
+/// Poseidon over the BN254 scalar field with the circom parameters, through `sol_poseidon`, which only
+/// supports BN254 (`Bn254X5`, parameter 0).
 /// Inputs and output are 32-byte big-endian scalars.
 pub fn hash(inputs: &[[u8; 32]; 2]) -> Result<[u8; 32], ProgramError> {
     #[cfg(target_os = "solana")]

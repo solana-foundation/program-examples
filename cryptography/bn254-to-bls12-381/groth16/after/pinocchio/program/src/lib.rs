@@ -1,6 +1,9 @@
 #![no_std]
 
 use pinocchio::{error::ProgramError, nostd_panic_handler, AccountView, Address, ProgramResult};
+use verifying_key::VERIFYING_KEY;
+
+mod verifying_key;
 use solana_define_syscall::curve_constants::{BLS12_381_BE, BLS12_381_G1_BE, GROUP_OP_ADD, GROUP_OP_MUL};
 
 pinocchio::address::declare_id!("HnxZpwyiPrenYj3AJMMHCncD8hqusumjDPY57nVhjGVF");
@@ -10,18 +13,22 @@ pinocchio::entrypoint!(process_instruction);
 
 nostd_panic_handler!();
 
+/// Uncompressed points: G1 is `x ‖ y`, 48 bytes each (32 on BN254); G2 coordinates are pairs of field elements.
 pub const G1_POINT: usize = 96;
 pub const G2_POINT: usize = 192;
 pub const SCALAR: usize = 32;
 pub const PROOF: usize = G1_POINT + G2_POINT + G1_POINT;
 
-const INFINITY_FLAG: u8 = 0x40;
+/// The pairing returns the full 576-byte GT element instead of BN254's 32-byte flag: the product
+/// of pairings is 1 when the result is 575 zero bytes followed by `0x01`.
 const PAIRING_RESULT: usize = 576;
 const PAIRING_TRUE: [u8; PAIRING_RESULT] = {
     let mut one = [0u8; PAIRING_RESULT];
     one[PAIRING_RESULT - 1] = 1;
     one
 };
+/// `r`, the order of the BLS12-381 scalar field (a different value from BN254's). Public inputs are
+/// integers mod `r`.
 const SCALAR_FIELD_MODULUS: [u8; SCALAR] = [
     0x73, 0xed, 0xa7, 0x53, 0x29, 0x9d, 0x7d, 0x48, 0x33, 0x39, 0xd8, 0x08, 0x09, 0xa1, 0xd8, 0x05, 0x53, 0xbd, 0xa4,
     0x02, 0xff, 0xfe, 0x5b, 0xfe, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x01,
@@ -34,8 +41,6 @@ pub enum Error {
     SyscallUnavailable,
     ProofVerificationFailed,
     PublicInputNotCanonical,
-    InvalidVerifyingKeyAccount,
-    IdentityInVerifyingKey,
 }
 
 impl From<Error> for ProgramError {
@@ -45,42 +50,33 @@ impl From<Error> for ProgramError {
 }
 
 pub fn process_instruction(
-    program_id: &Address,
-    accounts: &mut [AccountView],
+    _program_id: &Address,
+    _accounts: &mut [AccountView],
     instruction_data: &[u8],
 ) -> ProgramResult {
     let (discriminator, input) = instruction_data.split_first().ok_or(ProgramError::InvalidInstructionData)?;
-    let verifying_key = accounts.first().ok_or(ProgramError::NotEnoughAccountKeys)?;
-    if !verifying_key.owned_by(program_id) {
-        return Err(Error::InvalidVerifyingKeyAccount.into());
-    }
-
     match discriminator {
-        0 => verify(verifying_key, input),
+        0 => verify(input),
         _ => Err(ProgramError::InvalidInstructionData),
     }
 }
 
-/// Checks a proof against the stored verifying key.
-/// Account: `alpha (G1) ‖ beta (G2) ‖ gamma (G2) ‖ delta (G2) ‖ ic[0..=n] (G1)`.
+/// Checks a proof against the verifying key compiled into the program, so no caller can swap it.
 /// Input: `-A (G1) ‖ B (G2) ‖ C (G1) ‖ public_inputs[n] (32-byte big-endian scalars)`.
-fn verify(verifying_key: &AccountView, input: &[u8]) -> ProgramResult {
+fn verify(input: &[u8]) -> ProgramResult {
     let (proof, public_inputs) = input.split_at_checked(PROOF).ok_or(Error::InvalidInputLength)?;
     if !public_inputs.len().is_multiple_of(SCALAR) {
         return Err(Error::InvalidInputLength.into());
     }
 
-    let data = verifying_key.try_borrow()?;
-    let (alpha, rest) = data.split_at_checked(G1_POINT).ok_or(Error::InvalidVerifyingKeyAccount)?;
-    let (g2_points, ic) = rest.split_at_checked(G2_POINT * 3).ok_or(Error::InvalidVerifyingKeyAccount)?;
+    let (alpha, rest) = VERIFYING_KEY.split_at(G1_POINT);
+    let (g2_points, ic) = rest.split_at(G2_POINT * 3);
+    // One IC point per public input, plus ic[0]: the key fixes how many public inputs a proof has.
     if ic.len() != G1_POINT * (public_inputs.len() / SCALAR + 1) {
         return Err(Error::InvalidInputLength.into());
     }
     let (beta, rest) = g2_points.split_at(G2_POINT);
     let (gamma, delta) = rest.split_at(G2_POINT);
-    if [alpha, beta, gamma, delta].into_iter().any(is_identity) {
-        return Err(Error::IdentityInVerifyingKey.into());
-    }
 
     let prepared = prepare_inputs(public_inputs, ic)?;
     let (negated_a, rest) = proof.split_at(G1_POINT);
@@ -91,16 +87,20 @@ fn verify(verifying_key: &AccountView, input: &[u8]) -> ProgramResult {
     Ok(())
 }
 
-/// Computes `L = ic[0] + Σ public_inputs[i] · ic[i + 1]`.
+/// Computes `L = ic[0] + Σ public_inputs[i] · ic[i + 1]`, which folds the public inputs into one
+/// point so the pairing check binds the proof to them.
 fn prepare_inputs(public_inputs: &[u8], ic: &[u8]) -> Result<[u8; G1_POINT], ProgramError> {
     let (first, rest) = ic.split_first_chunk::<G1_POINT>().ok_or(Error::InvalidInputLength)?;
     let mut prepared = *first;
     let mut term = [0u8; G1_POINT];
     let mut sum = [0u8; G1_POINT];
     for (scalar, point) in public_inputs.chunks_exact(SCALAR).zip(rest.chunks_exact(G1_POINT)) {
+        // `s` and `s + r` give the same point, so without this check one proof would verify for two
+        // different public inputs.
         if scalar >= &SCALAR_FIELD_MODULUS[..] {
             return Err(Error::PublicInputNotCanonical.into());
         }
+        // BLS12-381 mul takes the scalar first and the point second, as separate pointers.
         curve_group_op(BLS12_381_G1_BE, GROUP_OP_MUL, scalar, point, &mut term)?;
         curve_group_op(BLS12_381_G1_BE, GROUP_OP_ADD, &prepared, &term, &mut sum)?;
         prepared = sum;
@@ -108,8 +108,12 @@ fn prepare_inputs(public_inputs: &[u8], ic: &[u8]) -> Result<[u8; G1_POINT], Pro
     Ok(prepared)
 }
 
-/// Checks `e(-A, B) · e(alpha, beta) · e(L, gamma) · e(C, delta) == 1`.
+/// Checks `e(-A, B) · e(alpha, beta) · e(L, gamma) · e(C, delta) == 1`, the Groth16 equation
+/// `e(A, B) == e(alpha, beta) · e(L, gamma) · e(C, delta)` with every term on one side. The client
+/// negates `A` so one pairing call checks it as a product.
 fn pairing_check(g1: [&[u8]; 4], g2: [&[u8]; 4]) -> Result<bool, ProgramError> {
+    // BLS12-381 takes all G1 points in one array and all G2 points in another, in matching order,
+    // instead of BN254's interleaved pairs.
     let mut g1_points = [0u8; G1_POINT * 4];
     let mut g2_points = [0u8; G2_POINT * 4];
     for (slot, g1_point) in g1_points.chunks_exact_mut(G1_POINT).zip(g1) {
@@ -124,10 +128,9 @@ fn pairing_check(g1: [&[u8]; 4], g2: [&[u8]; 4]) -> Result<bool, ProgramError> {
     Ok(result == PAIRING_TRUE)
 }
 
-fn is_identity(point: &[u8]) -> bool {
-    point[0] & INFINITY_FLAG != 0 || point.iter().all(|&byte| byte == 0)
-}
-
+/// BLS12-381 passes the two inputs as separate pointers instead of BN254's one concatenated buffer.
+/// Addition checks that points are on the curve, not that they are in the prime-order subgroup; the
+/// multiplication and pairing do that check.
 #[inline(always)]
 fn curve_group_op(
     curve_id: u64,

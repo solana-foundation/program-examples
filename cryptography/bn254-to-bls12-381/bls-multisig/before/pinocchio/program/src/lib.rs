@@ -9,11 +9,14 @@ pinocchio::entrypoint!(process_instruction);
 
 nostd_panic_handler!();
 
+/// Uncompressed points: G1 is `x ‖ y`, 32 bytes each; G2 coordinates are pairs of field elements.
 pub const G1_POINT: usize = 64;
 pub const G2_POINT: usize = 128;
 
+/// `sol_alt_bn128_group_op` op codes. Every op takes its inputs as one concatenated buffer.
 const ALT_BN128_PAIRING_BE: u64 = 3;
 const ALT_BN128_G2_ADD_BE: u64 = 4;
+/// The pairing returns 32 bytes: 1 when the product of pairings is 1, otherwise 0.
 const PAIRING_RESULT: usize = 32;
 const PAIRING_TRUE: [u8; PAIRING_RESULT] = {
     let mut one = [0u8; PAIRING_RESULT];
@@ -58,6 +61,7 @@ pub fn process_instruction(_program_id: &Address, _accounts: &mut [AccountView],
 
     let aggregate_pubkey = aggregate_pubkeys(pubkeys)?;
     // e(O, Q) == 1 for every Q, so an identity input passes without anyone signing.
+    // Keys that cancel out (pk and -pk) also sum to the identity, so check the aggregate too.
     if is_identity(signature) || is_identity(negated_message_hash) || is_identity(&aggregate_pubkey) {
         return Err(Error::IdentityPoint.into());
     }
@@ -67,6 +71,7 @@ pub fn process_instruction(_program_id: &Address, _accounts: &mut [AccountView],
     Ok(())
 }
 
+/// Sums the keys: the aggregate signature verifies against the sum of the keys that signed.
 fn aggregate_pubkeys(pubkeys: &[u8]) -> Result<[u8; G2_POINT], ProgramError> {
     let (first, rest) = pubkeys.split_first_chunk::<G2_POINT>().ok_or(Error::InvalidInputLength)?;
     let mut aggregate = *first;
@@ -79,12 +84,15 @@ fn aggregate_pubkeys(pubkeys: &[u8]) -> Result<[u8; G2_POINT], ProgramError> {
     Ok(aggregate)
 }
 
-/// Checks `e(signature, G2) · e(-H(m), aggregate_pubkey) == 1`.
+/// Checks `e(signature, G2) · e(-H(m), aggregate_pubkey) == 1`, which is the same as
+/// `e(signature, G2) == e(H(m), aggregate_pubkey)`: each signer signed `H(m)` with the secret
+/// behind its key. The client negates `H(m)` so one pairing call checks both sides as a product.
 fn pairing_check(
     signature: &[u8; G1_POINT],
     negated_message_hash: &[u8; G1_POINT],
     aggregate_pubkey: &[u8; G2_POINT],
 ) -> Result<bool, ProgramError> {
+    // BN254 takes interleaved pairs: `G1 ‖ G2 ‖ G1 ‖ G2`.
     let mut input = [0u8; (G1_POINT + G2_POINT) * 2];
     let (first, second) = input.split_at_mut(G1_POINT + G2_POINT);
     first[..G1_POINT].copy_from_slice(signature);
@@ -97,6 +105,7 @@ fn pairing_check(
     Ok(result == PAIRING_TRUE)
 }
 
+/// BN254 encodes the identity (point at infinity) as all zeros.
 fn is_identity(point: &[u8]) -> bool {
     point.iter().all(|&byte| byte == 0)
 }

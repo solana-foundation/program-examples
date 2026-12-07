@@ -137,6 +137,7 @@ describe('poseidon-onchain', () => {
         console.log(`      reveal: ${reveal.computeUnitsConsumed()} CU`);
     });
 
+    // A commitment cannot be overwritten once set.
     it('rejects a second commit from another committer', async () => {
         const account = await commitmentAccount();
         const commit = await send(account, alice, IX_COMMIT, v.commitment);
@@ -145,21 +146,25 @@ describe('poseidon-onchain', () => {
         assertFails(await send(account, bob, IX_COMMIT, v.commitment), ERR_ALREADY_COMMITTED);
     });
 
+    // Front-running: nobody can commit first into someone else's empty account.
     it('rejects a commit into an account whose key the committer does not hold', async () => {
         const account = await commitmentAccount();
         assertFails(await send(account.address, bob, IX_COMMIT, v.commitment), ERR_MISSING_REQUIRED_SIGNATURE);
     });
 
+    // Only the committer can open the commitment.
     it('rejects a reveal by another account', async () => {
         const account = await commitmentAccount(alice);
         assertFails(await send(account, bob, IX_REVEAL, v.value, v.salt), ERR_WRONG_COMMITTER);
     });
 
+    // A reveal needs the committer's signature.
     it('rejects a reveal the committer has not signed', async () => {
         const account = await commitmentAccount(alice);
         assertFails(await send(account, alice.address, IX_REVEAL, v.value, v.salt), ERR_MISSING_REQUIRED_SIGNATURE);
     });
 
+    // Binding: a commitment opens to exactly one value and salt.
     it('rejects a wrong salt', async () => {
         const account = await commitmentAccount(alice);
         const salt = v.salt.slice();
@@ -167,6 +172,7 @@ describe('poseidon-onchain', () => {
         assertFails(await send(account, alice, IX_REVEAL, v.value, salt), ERR_COMMITMENT_MISMATCH);
     });
 
+    // Binding: a commitment opens to exactly one value and salt.
     it('rejects a wrong value', async () => {
         const account = await commitmentAccount(alice);
         const value = v.value.slice();
@@ -174,22 +180,26 @@ describe('poseidon-onchain', () => {
         assertFails(await send(account, alice, IX_REVEAL, value, v.salt), ERR_COMMITMENT_MISMATCH);
     });
 
+    // Values at or above r would give a second opening of the same commitment.
     it('rejects a value equal to the scalar field order', async () => {
         const account = await commitmentAccount(alice);
         assertFails(await send(account, alice, IX_REVEAL, hex(SCALAR_FIELD_MODULUS), v.salt), ERR_INPUT_NOT_CANONICAL);
     });
 
+    // Values at or above r would give a second opening of the same commitment.
     it('rejects a salt equal to the scalar field order', async () => {
         const account = await commitmentAccount(alice);
         assertFails(await send(account, alice, IX_REVEAL, v.value, hex(SCALAR_FIELD_MODULUS)), ERR_INPUT_NOT_CANONICAL);
     });
 
+    // Second opening: x and x + r hash the same unless the program rejects x + r.
     it('rejects the value and salt plus the scalar field order, which hash to the same commitment', async () => {
         const account = await commitmentAccount(alice);
         assertFails(await send(account, alice, IX_REVEAL, plusModulus(v.value), v.salt), ERR_INPUT_NOT_CANONICAL);
         assertFails(await send(account, alice, IX_REVEAL, v.value, plusModulus(v.salt)), ERR_INPUT_NOT_CANONICAL);
     });
 
+    // Out-of-range bytes must not be reduced silently.
     it('rejects the largest 32-byte input', async () => {
         const account = await commitmentAccount(alice);
         assertFails(
@@ -198,6 +208,7 @@ describe('poseidon-onchain', () => {
         );
     });
 
+    // Only accounts this program owns hold its commitments.
     it('rejects a commitment account the program does not own', async () => {
         const account = await commitmentAccount(alice, payer.address);
         assertFails(await send(account, alice, IX_REVEAL, v.value, v.salt), ERR_INVALID_COMMITMENT_ACCOUNT);
