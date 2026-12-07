@@ -1,0 +1,27 @@
+[package]
+name = "groth16-bls12-381-pinocchio-program"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[features]
+no-entrypoint = []
+
+[dependencies]
+pinocchio.workspace = true
+solana-address.workspace = true
+solana-define-syscall.workspace = true
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }
+
+[dev-dependencies]
+ark-bls12-381 = "0.5.0"
+ark-ec = { version = "0.5.0", default-features = false }
+ark-ff = { version = "0.5.0", default-features = false }
+ark-groth16 = { version = "0.5.0", default-features = false }
+ark-relations = { version = "0.5.0", default-features = false }
+ark-snark = { version = "0.5.0", default-features = false }
+ark-std = { version = "0.5.0", default-features = false }
