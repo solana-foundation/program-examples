@@ -101,6 +101,18 @@ fn partial_aggregate_is_rejected() {
 }
 
 #[test]
+fn identity_points_are_rejected() {
+    let (mut svm, program_id, payer) = setup();
+
+    let mut data = vec![IX_AGGREGATE_VERIFY];
+    data.extend_from_slice(&[0u8; 128]);
+    data.extend_from_slice(&from_hex(G2_GENERATOR));
+
+    let err = send(&mut svm, program_id, &payer, data).unwrap_err();
+    assert!(err.contains("custom program error: 0x3"), "unexpected error: {err}");
+}
+
+#[test]
 fn wrong_input_length_is_rejected() {
     let (mut svm, program_id, payer) = setup();
 

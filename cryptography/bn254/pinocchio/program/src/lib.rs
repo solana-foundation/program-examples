@@ -150,6 +150,12 @@ fn aggregate_verify(
     negated_message_hash: &[u8],
     aggregate_pubkey: &[u8],
 ) -> Result<bool, ProgramError> {
+    // EIP-197 encodes the identity as all zeros, and e(O, Q) = 1 for any Q, so
+    // identity inputs would pass the pairing check without any member signing.
+    if is_identity(aggregate_signature) || is_identity(negated_message_hash) {
+        return Ok(false);
+    }
+
     let mut input = [0u8; PAIRING_INPUT];
     input[..G1_POINT_SIZE].copy_from_slice(aggregate_signature);
     input[G1_POINT_SIZE..G1_POINT_SIZE + G2_POINT_SIZE].copy_from_slice(&G2_GENERATOR);
@@ -160,6 +166,10 @@ fn aggregate_verify(
     let mut result = [0u8; 32];
     alt_bn128_group_op(ALT_BN128_PAIRING, &input, &mut result)?;
     Ok(result[31] == 1 && result[..31].iter().all(|&byte| byte == 0))
+}
+
+fn is_identity(point: &[u8]) -> bool {
+    point.iter().all(|&byte| byte == 0)
 }
 
 #[inline(always)]

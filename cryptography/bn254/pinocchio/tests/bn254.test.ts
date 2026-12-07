@@ -129,6 +129,13 @@ describe('bn254', () => {
         assert.include(String(result.err()), ERR_AGGREGATE_VERIFY_FAILED);
     });
 
+    it('rejects identity points, which satisfy the pairing check trivially', async () => {
+        const result = await send(IX_AGGREGATE_VERIFY, new Uint8Array([...new Uint8Array(128), ...hex(G2_GENERATOR)]));
+
+        assert(result instanceof FailedTransactionMetadata, 'expected the transaction to fail');
+        assert.include(String(result.err()), ERR_AGGREGATE_VERIFY_FAILED);
+    });
+
     it('rejects input that is not two whole G2 points', async () => {
         const result = await send(IX_G2_ADD, new Uint8Array(255));
 
