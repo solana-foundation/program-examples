@@ -30,6 +30,8 @@ The modes are the following:
 
 Initializes the global `Config` account with a given authority to control the block list.
 
+Only the program's upgrade authority can call it (the program's `ProgramData` account is passed in and checked), and the signer becomes the block list authority. A normal `solana program deploy` makes the deployer the upgrade authority, so deploying and then running `block-list-cli init` with the same keypair works as is. Without this check anyone could claim the block list between deploying the program and running `init`.
+
 ### block_wallet
 
 Adds a given wallet address to the blocked wallets. This creates a `WalletBlock` reccord account.
@@ -101,13 +103,13 @@ cargo build
 pnpm build-and-test
 ```
 
-This regenerates the SDKs, typechecks the TypeScript client, builds the program and the CLI, and runs the litesvm tests in [program/tests](program/tests/) covering `init`, `block_wallet`, and `unblock_wallet`. The `setup_extra_metas` and `tx_hook` paths require a token-2022 mint with the transfer-hook extension — see the devnet transactions below for end-to-end examples.
+This regenerates the SDKs, typechecks the TypeScript client, builds the program and the CLI, and runs the litesvm tests in [program/tests](program/tests/) covering `init` (including that only the upgrade authority can run it), `block_wallet`, and `unblock_wallet`. The `setup_extra_metas` and `tx_hook` paths require a token-2022 mint with the transfer-hook extension — see the devnet transactions below for end-to-end examples.
 
 ## Setup
 
 ### Block List
 
-Initialize the block list and defined the authority:
+Initialize the block list and define the authority. Use the keypair that deployed the program, since only the upgrade authority can initialize it:
 
 ```
 target/debug/block-list-cli init

@@ -7,6 +7,10 @@ use pinocchio::{
 
 use crate::{load_mut_unchecked, BlockListError, Config, Discriminator, Transmutable};
 
+const BPF_LOADER_UPGRADEABLE: Address = Address::from_str_const("BPFLoaderUpgradeab1e11111111111111111111111");
+
+/// Only the program's upgrade authority (by default, whoever deployed it) can initialize the config.
+/// Otherwise anyone could claim it between deploying the program and running `init`.
 pub struct Init<'a> {
     pub authority: &'a AccountView,
     pub config: &'a AccountView,
@@ -22,7 +26,7 @@ impl<'a> TryFrom<&'a [AccountView]> for Init<'a> {
     type Error = BlockListError;
 
     fn try_from(accounts: &'a [AccountView]) -> Result<Self, Self::Error> {
-        let [authority, config, system_program] = accounts else {
+        let [authority, config, program_data, system_program] = accounts else {
             return Err(BlockListError::NotEnoughAccounts);
         };
 
@@ -47,6 +51,21 @@ impl<'a> TryFrom<&'a [AccountView]> for Init<'a> {
         // check if system program is valid
         if system_program.address().ne(&pinocchio_system::ID) {
             return Err(BlockListError::InvalidSystemProgram);
+        }
+
+        // the ProgramData account of this program records its upgrade authority
+        let (program_data_address, _) = Address::find_program_address(&[crate::ID.as_ref()], &BPF_LOADER_UPGRADEABLE);
+        if program_data.address().ne(&program_data_address) || !program_data.owned_by(&BPF_LOADER_UPGRADEABLE) {
+            return Err(BlockListError::InvalidAccountData);
+        }
+
+        // UpgradeableLoaderState::ProgramData: u32 tag (3), u64 slot, then Option<Address> as a 1-byte tag and the address
+        let data = unsafe { program_data.borrow_unchecked() };
+        if data.len() < 45 || data[..4] != [3, 0, 0, 0] {
+            return Err(BlockListError::InvalidAccountData);
+        }
+        if data[12] != 1 || data[13..45] != *authority.address().as_ref() {
+            return Err(BlockListError::NotUpgradeAuthority);
         }
 
         Ok(Self { authority, config, system_program, config_bump })

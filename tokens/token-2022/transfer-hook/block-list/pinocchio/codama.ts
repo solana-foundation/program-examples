@@ -107,6 +107,12 @@ const root = rootNode(
                         defaultValue: pdaValueNode(pdaLinkNode('config')),
                     }),
                     instructionAccountNode({
+                        name: 'programData',
+                        isSigner: false,
+                        isWritable: false,
+                        docs: ["The program's ProgramData account, which records its upgrade authority"],
+                    }),
+                    instructionAccountNode({
                         name: 'systemProgram',
                         defaultValue: publicKeyValueNode('11111111111111111111111111111111', 'systemProgram'),
                         isSigner: false,
