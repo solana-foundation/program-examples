@@ -15,6 +15,7 @@ pub enum BlockListError {
     InvalidMint,
     InvalidExtraMetasAccount,
     ImmutableOwnerExtensionMissing,
+    NotUpgradeAuthority,
 }
 
 impl From<BlockListError> for ProgramError {

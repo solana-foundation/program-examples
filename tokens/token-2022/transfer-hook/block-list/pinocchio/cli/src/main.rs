@@ -148,9 +148,14 @@ async fn process_setup_extra_metas(
 }
 
 async fn process_init(rpc_client: &Arc<RpcClient>, payer: &Arc<dyn Signer>) -> Result<Signature, Box<dyn Error>> {
+    // `init` only accepts the program's upgrade authority, which is recorded in its ProgramData account
+    let bpf_loader_upgradeable = Pubkey::from_str_const("BPFLoaderUpgradeab1e11111111111111111111111");
+    let (program_data, _) =
+        Pubkey::find_program_address(&[block_list_client::programs::BLOCK_LIST_ID.as_ref()], &bpf_loader_upgradeable);
     let ix = block_list_client::instructions::InitBuilder::new()
         .authority(payer.pubkey())
         .config(block_list_client::accounts::Config::find_pda().0)
+        .program_data(program_data)
         .instruction();
 
     let mut transaction = Transaction::new_unsigned(Message::new(&[ix], Some(&payer.pubkey())));
@@ -275,7 +280,10 @@ async fn main() -> Result<(), Box<dyn Error>> {
                 .value_parser(parse_url_or_moniker)
                 .help("JSON RPC URL for the cluster [default: value from configuration file]"),
         )
-        .subcommand(Command::new("init").about("Initializes the blocklist"))
+        .subcommand(
+            Command::new("init")
+                .about("Initializes the blocklist (the keypair must be the program's upgrade authority)"),
+        )
         .subcommand(
             Command::new("block-wallet").about("Blocks a wallet").arg(
                 Arg::new("wallet_address")
