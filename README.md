@@ -49,7 +49,7 @@ Run `corepack pnpm@10.33.0 test` to reuse the built program after editing only T
 
 ## The example programs
 
-[Basics](#basics) · [Tokens](#tokens) · [Token extensions](#token-extensions) · [Compression](#compression) · [Cryptography](#cryptography) · [Oracles](#oracles) · [Games](#games)
+[Basics](#basics) · [Tokens](#tokens) · [Token extensions](#token-extensions) · [Compression](#compression) · [Cryptography](#cryptography) · [Security](#security) · [Oracles](#oracles) · [Games](#games)
 
 ## Basics
 
@@ -364,6 +364,14 @@ Add, subtract, and scalar-multiply BLS12-381 G1 and G2 points with the `sol_curv
 BN254 and BLS12-381 versions of a BLS multisig, a Groth16 verifier and two Poseidon patterns, so a diff shows every change.
 
 [pinocchio](./cryptography/bn254-to-bls12-381)
+
+## Security
+
+### Rate limit
+
+[Cap how much SOL an admin can withdraw from a vault per time window with a token bucket.](./security/rate-limit/README.md)
+
+[pinocchio](./security/rate-limit/pinocchio)
 
 ## Oracles
 
