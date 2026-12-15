@@ -53,11 +53,10 @@ members = [
     "cryptography/bn254-to-bls12-381/poseidon-onchain/after/pinocchio/program",
 
     # tokens
-    "tokens/create-token/native/program",
     "tokens/escrow/native/program",
     "tokens/escrow/pinocchio/program",
+    "tokens/token-metadata/native/program",
     "tokens/token-metadata/pinocchio/program",
-    "tokens/pda-mint-authority/native/program",
     "tokens/transfer-tokens/native/program",
     "tokens/transfer-tokens/pinocchio/program",
     "tokens/token-2022/extensions/native/program",

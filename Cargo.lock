@@ -1318,24 +1318,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "create-token-program"
-version = "0.1.0"
-dependencies = [
- "borsh",
- "solana-account-info",
- "solana-cpi",
- "solana-instruction 3.5.1",
- "solana-msg",
- "solana-program-entrypoint",
- "solana-program-error",
- "solana-program-pack",
- "solana-pubkey 4.3.0",
- "solana-system-interface 3.3.0",
- "solana-sysvar 5.0.0",
- "spl-token-interface",
-]
-
-[[package]]
 name = "cross-program-invocation-pinocchio-hand"
 version = "0.1.0"
 dependencies = [
@@ -2602,25 +2584,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "83a0692ec44e4cf1ef28ca317f14f8f07da2d95ec3fa01f86e4467b725e60917"
 dependencies = [
  "digest 0.10.7",
-]
-
-[[package]]
-name = "pda-mint-authority-native-program"
-version = "0.1.0"
-dependencies = [
- "borsh",
- "solana-account-info",
- "solana-cpi",
- "solana-instruction 3.5.1",
- "solana-msg",
- "solana-program-entrypoint",
- "solana-program-error",
- "solana-program-pack",
- "solana-pubkey 4.3.0",
- "solana-system-interface 3.3.0",
- "solana-sysvar 5.0.0",
- "spl-associated-token-account-interface",
- "spl-token-interface",
 ]
 
 [[package]]
@@ -5723,6 +5686,24 @@ dependencies = [
  "pinocchio",
  "pinocchio-system",
  "pinocchio-token-2022",
+]
+
+[[package]]
+name = "token-metadata-native-program"
+version = "0.1.0"
+dependencies = [
+ "borsh",
+ "solana-account-info",
+ "solana-cpi",
+ "solana-instruction 3.5.1",
+ "solana-program-entrypoint",
+ "solana-program-error",
+ "solana-program-pack",
+ "solana-pubkey 4.3.0",
+ "solana-system-interface 3.3.0",
+ "solana-sysvar 5.0.0",
+ "spl-associated-token-account-interface",
+ "spl-token-interface",
 ]
 
 [[package]]

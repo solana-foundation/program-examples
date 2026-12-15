@@ -122,7 +122,7 @@ How to store state that changes size in Solana.
 
 [Create a token on Solana with a token symbol and icon.](./tokens/create-token/README.md)
 
-[anchor](./tokens/token-metadata/anchor#create-token) [pinocchio](./tokens/token-metadata/pinocchio#create-token) [native](./tokens/create-token/native)
+[anchor](./tokens/token-metadata/anchor#create-token) [pinocchio](./tokens/token-metadata/pinocchio#create-token) [native](./tokens/token-metadata/native#create-token)
 
 ### NFT operations
 
@@ -158,7 +158,7 @@ Create a fundraiser account specifying a target mint and amount, allowing contri
 
 [Mint a Token from inside your own onchain program using the Token program.](./tokens/pda-mint-authority/README.md) Reminder: you don't need your own program just to mint an NFT, see the note at the top of this README.
 
-[anchor](./tokens/token-metadata/anchor#pda-mint-authority) [native](./tokens/pda-mint-authority/native) [pinocchio](./tokens/token-metadata/pinocchio#pda-mint-authority)
+[anchor](./tokens/token-metadata/anchor#pda-mint-authority) [native](./tokens/token-metadata/native#pda-mint-authority) [pinocchio](./tokens/token-metadata/pinocchio#pda-mint-authority)
 
 ### Creating an Automated Market Maker
 

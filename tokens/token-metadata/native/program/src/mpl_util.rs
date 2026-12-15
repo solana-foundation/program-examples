@@ -47,18 +47,14 @@ struct CreateMetadataAccountArgsV3 {
 /// metadata (writable), mint, mint authority (signer), payer (writable
 /// signer), update authority (signer), system program. The trailing rent
 /// sysvar is optional and omitted.
-#[allow(clippy::too_many_arguments)]
 pub fn create_metadata_account_v3(
     metadata: &Pubkey,
     mint: &Pubkey,
     mint_authority: &Pubkey,
     payer: &Pubkey,
-    update_authority: &Pubkey,
-    system_program: &Pubkey,
-    name: String,
-    symbol: String,
-    uri: String,
+    info: crate::Metadata,
 ) -> Instruction {
+    let crate::Metadata { name, symbol, uri } = info;
     let args = CreateMetadataAccountArgsV3 {
         data: DataV2 { name, symbol, uri, seller_fee_basis_points: 0, creators: None, collection: None, uses: None },
         is_mutable: false,
@@ -74,8 +70,51 @@ pub fn create_metadata_account_v3(
             AccountMeta::new_readonly(*mint, false),
             AccountMeta::new_readonly(*mint_authority, true),
             AccountMeta::new(*payer, true),
-            AccountMeta::new_readonly(*update_authority, true),
-            AccountMeta::new_readonly(*system_program, false),
+            AccountMeta::new_readonly(*mint_authority, true), // also the update authority
+            AccountMeta::new_readonly(solana_system_interface::program::ID, false),
+        ],
+        data,
+    }
+}
+
+/// Variant 17 of the Token Metadata program's instruction enum.
+const CREATE_MASTER_EDITION_V3: u8 = 17;
+
+#[derive(BorshSerialize)]
+struct CreateMasterEditionArgs {
+    max_supply: Option<u64>,
+}
+
+/// `CreateMasterEditionV3`: creates the master edition for `mint`, marking it
+/// as an NFT and taking over its mint/freeze authorities.
+///
+/// Account order (from the Token Metadata program):
+/// edition (writable), mint (writable), update authority (signer), mint
+/// authority (signer), payer (writable signer), metadata (writable), token
+/// program, system program. The trailing rent sysvar is optional and omitted.
+pub fn create_master_edition_v3(
+    edition: &Pubkey,
+    mint: &Pubkey,
+    mint_authority: &Pubkey,
+    payer: &Pubkey,
+    metadata: &Pubkey,
+    max_supply: u64,
+) -> Instruction {
+    let args = CreateMasterEditionArgs { max_supply: Some(max_supply) };
+    let mut data = vec![CREATE_MASTER_EDITION_V3];
+    args.serialize(&mut data).expect("serializing to a Vec cannot fail");
+
+    Instruction {
+        program_id: TOKEN_METADATA_PROGRAM_ID,
+        accounts: vec![
+            AccountMeta::new(*edition, false),
+            AccountMeta::new(*mint, false),
+            AccountMeta::new_readonly(*mint_authority, true), // update authority
+            AccountMeta::new_readonly(*mint_authority, true), // mint authority
+            AccountMeta::new(*payer, true),
+            AccountMeta::new(*metadata, false),
+            AccountMeta::new_readonly(spl_token_interface::ID, false),
+            AccountMeta::new_readonly(solana_system_interface::program::ID, false),
         ],
         data,
     }
