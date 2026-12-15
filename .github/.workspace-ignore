@@ -15,12 +15,11 @@ games/world-cup/pinocchio/clients/rust
 games/world-cup/pinocchio/program
 games/world-cup/pinocchio/tests/integration-tests
 oracles/pyth/anchor/programs/pythexample
-tokens/create-token/anchor/programs/create-token
 tokens/escrow/anchor/programs/escrow
 tokens/external-delegate-token-master/anchor/programs/external-delegate-token-master
 tokens/merkle-tree-token-claimer/anchor/programs/merkle-tree-token-claimer
-tokens/nft-operations/anchor/programs/mint-nft
-tokens/pda-mint-authority/anchor/programs/token-minter
+# The Metaplex example builds and tests in its own Anchor workspace.
+tokens/token-metadata/anchor/programs/token-metadata
 tokens/token-2022/basics/anchor/programs/basics
 tokens/token-2022/cpi-guard/anchor/programs/cpi-guard
 # The Anchor extensions project builds and tests in its own Cargo workspace.
