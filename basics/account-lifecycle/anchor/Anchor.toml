@@ -3,13 +3,11 @@ anchor_version = "1.2.1"
 solana_version = "4.3.2"
 
 [features]
-seeds = false
+resolution = true
 skip-lint = false
 
 [programs.localnet]
-anchor_realloc = "Fod47xKXjdHVQDzkFPBvfdWLm8gEAV4iMSXkfUzCHiSD"
-
-# [registry] section removed — no longer used in Anchor 1.0
+account_lifecycle = "BHBPyVoMppXAFcJDiuZ4Pr7J6fq4Si6ihAJ1omvFkd6Q"
 
 [provider]
 cluster = "Localnet"

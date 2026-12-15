@@ -42,7 +42,7 @@ Each folder includes examples for one or more of the following:
 
 Store and retrieve data using Solana accounts.
 
-[anchor](./basics/account-data/anchor) [pinocchio](./basics/account-lifecycle/pinocchio#account-data) [native](./basics/account-data/native)
+[anchor](./basics/account-lifecycle/anchor#account-data) [pinocchio](./basics/account-lifecycle/pinocchio#account-data) [native](./basics/account-data/native)
 
 ### Storing global state - Counter
 
@@ -66,7 +66,7 @@ Save and update per-user state on the blockchain, ensuring users can only update
 
 Close an account and get the Lamports back.
 
-[anchor](./basics/close-account/anchor) [pinocchio](./basics/account-lifecycle/pinocchio#close-account) [native](./basics/close-account/native)
+[anchor](./basics/account-lifecycle/anchor#close-account) [pinocchio](./basics/account-lifecycle/pinocchio#close-account) [native](./basics/close-account/native)
 
 ### Creating Accounts
 
@@ -102,7 +102,7 @@ Store and retrieve state in Solana.
 
 How to store state that changes size in Solana.
 
-[anchor](./basics/realloc/anchor) [pinocchio](./basics/account-lifecycle/pinocchio#realloc) [native](./basics/realloc/native)
+[anchor](./basics/account-lifecycle/anchor#realloc) [pinocchio](./basics/account-lifecycle/pinocchio#realloc) [native](./basics/realloc/native)
 
 ### Laying out larger programs
 

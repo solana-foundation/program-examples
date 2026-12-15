@@ -3,18 +3,6 @@
 version = 4
 
 [[package]]
-name = "account-data-anchor-program"
-version = "0.1.0"
-dependencies = [
- "anchor-lang",
- "litesvm",
- "solana-keypair",
- "solana-message",
- "solana-signer",
- "solana-transaction",
-]
-
-[[package]]
 name = "account-data-native-program"
 version = "0.1.0"
 dependencies = [
@@ -31,6 +19,18 @@ dependencies = [
  "solana-signer",
  "solana-system-interface 3.3.0",
  "solana-sysvar 5.0.0",
+ "solana-transaction",
+]
+
+[[package]]
+name = "account-lifecycle"
+version = "0.1.0"
+dependencies = [
+ "anchor-lang",
+ "litesvm",
+ "solana-keypair",
+ "solana-message",
+ "solana-signer",
  "solana-transaction",
 ]
 
@@ -343,18 +343,6 @@ checksum = "2bdf143115440fe621bdac3a29a1f7472e09f6cd82b2aa569429a0c13f103838"
 dependencies = [
  "anyhow",
  "serde",
-]
-
-[[package]]
-name = "anchor-realloc"
-version = "0.1.0"
-dependencies = [
- "anchor-lang",
- "litesvm",
- "solana-keypair",
- "solana-message",
- "solana-signer",
- "solana-transaction",
 ]
 
 [[package]]
@@ -1172,18 +1160,6 @@ dependencies = [
  "solana-pubkey 4.3.0",
  "solana-system-interface 3.3.0",
  "solana-sysvar 5.0.0",
- "solana-transaction",
-]
-
-[[package]]
-name = "close-account-program"
-version = "0.1.0"
-dependencies = [
- "anchor-lang",
- "litesvm",
- "solana-keypair",
- "solana-message",
- "solana-signer",
  "solana-transaction",
 ]
 

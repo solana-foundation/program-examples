@@ -1,0 +1,22 @@
+# Account lifecycle in Anchor
+
+Follow one profile through [creation, resizing and closure](programs/account-lifecycle/src/lib.rs). Run the [Rust tests](programs/account-lifecycle/tests/lifecycle.rs) from this directory using the toolchain in `Anchor.toml`.
+
+```sh
+anchor build --ignore-keys
+anchor test --skip-build --skip-local-validator --skip-deploy
+```
+
+## Account data
+
+Call `create` with an address and a message. Use fictional data because account contents are public. The user funds a profile PDA derived from `[b"profile", user.key().as_ref()]`. The tests use `Profile::try_deserialize` to read back the signer, address and message.
+
+## Realloc
+
+Call `update_message` to replace the message while preserving the address. The account needs 8 bytes for the discriminator, 32 for the user, 1 for the house number and 4 for each of the four string lengths, plus the UTF-8 bytes of the strings. Anchor charges the user for additional rent on growth and refunds the excess on shrink. The tests cover a multibyte character, a same-size edit and an empty message.
+
+## Close account
+
+Call `close` to return the remaining lamports to the user. Both update and close check the signer against the PDA seeds and the stored user. The tests account for transaction fees when checking the refund and verify that a second signer cannot resize or close the profile.
+
+The former account-data, realloc and close-account projects now use one program ID and a new account layout. Create a fresh profile under this program. Manage existing accounts with their original programs.

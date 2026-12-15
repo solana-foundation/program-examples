@@ -1,12 +1,11 @@
 [package]
-name = "account-data-anchor-program"
+name = "account-lifecycle"
 version = "0.1.0"
-description = "Created with Anchor"
 edition = "2021"
 
 [lib]
 crate-type = ["cdylib", "lib"]
-name = "account_data_anchor_program"
+name = "account_lifecycle"
 
 [features]
 default = []
