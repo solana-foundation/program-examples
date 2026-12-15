@@ -1,7 +1,5 @@
-# Transfer Tokens
+# Transfer tokens
 
-Just like with minting, transfers of SPL Tokens are conducted between Associated Token Accounts.
+The SPL Token Program transfers tokens between token accounts for the same mint. These examples use associated token accounts. The owner or an authorized delegate signs the transfer.
 
-You can use the `transfer()` function provided by the SPL Token Program to conduct a transfer of any SPL Token with the appropriate permissions.
-
-Check out [Create an SPL Token](../create-token) and [NFT Operations](../nft-operations) for related token creation and NFT examples.
+For related examples, see [creating a mint](../token-metadata/README.md#create-token) and [NFT collection verification](../token-metadata/README.md#nft-operations).

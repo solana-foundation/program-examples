@@ -3,7 +3,7 @@
 version = 4
 
 [[package]]
-name = "account-data-anchor-program"
+name = "account-lifecycle"
 version = "0.1.0"
 dependencies = [
  "anchor-lang",
@@ -15,40 +15,26 @@ dependencies = [
 ]
 
 [[package]]
-name = "account-data-native-program"
+name = "account-lifecycle-native-program"
 version = "0.1.0"
 dependencies = [
  "borsh",
- "litesvm",
  "solana-account-info",
  "solana-cpi",
- "solana-keypair",
- "solana-message",
- "solana-native-token",
  "solana-program-entrypoint",
  "solana-program-error",
  "solana-pubkey 4.4.0",
- "solana-signer",
  "solana-system-interface 3.3.0",
  "solana-sysvar 5.0.0",
- "solana-transaction",
 ]
 
 [[package]]
-name = "account-data-pinocchio-program"
+name = "account-lifecycle-pinocchio-program"
 version = "0.1.0"
 dependencies = [
- "litesvm",
  "pinocchio",
- "pinocchio-log",
  "pinocchio-system",
- "solana-keypair",
- "solana-message",
- "solana-native-token",
- "solana-pubkey 4.4.0",
- "solana-signer",
- "solana-system-interface 3.3.0",
- "solana-transaction",
+ "solana-address 2.8.0",
 ]
 
 [[package]]
@@ -350,18 +336,6 @@ checksum = "2bdf143115440fe621bdac3a29a1f7472e09f6cd82b2aa569429a0c13f103838"
 dependencies = [
  "anyhow",
  "serde",
-]
-
-[[package]]
-name = "anchor-realloc"
-version = "0.1.0"
-dependencies = [
- "anchor-lang",
- "litesvm",
- "solana-keypair",
- "solana-message",
- "solana-signer",
- "solana-transaction",
 ]
 
 [[package]]
@@ -1165,57 +1139,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "close-account-native-program"
-version = "0.1.0"
-dependencies = [
- "borsh",
- "litesvm",
- "solana-account-info",
- "solana-cpi",
- "solana-instruction 4.0.0",
- "solana-keypair",
- "solana-native-token",
- "solana-program-entrypoint",
- "solana-program-error",
- "solana-pubkey 4.4.0",
- "solana-system-interface 3.3.0",
- "solana-sysvar 5.0.0",
- "solana-transaction",
-]
-
-[[package]]
-name = "close-account-pinocchio-program"
-version = "0.1.0"
-dependencies = [
- "litesvm",
- "pinocchio",
- "pinocchio-log",
- "pinocchio-system",
- "solana-instruction 4.0.0",
- "solana-instruction-error 2.5.0",
- "solana-keypair",
- "solana-message",
- "solana-native-token",
- "solana-pubkey 4.4.0",
- "solana-signer",
- "solana-system-interface 3.3.0",
- "solana-transaction",
- "solana-transaction-error",
-]
-
-[[package]]
-name = "close-account-program"
-version = "0.1.0"
-dependencies = [
- "anchor-lang",
- "litesvm",
- "solana-keypair",
- "solana-message",
- "solana-signer",
- "solana-transaction",
-]
-
-[[package]]
 name = "cmov"
 version = "0.5.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1392,34 +1315,6 @@ dependencies = [
  "solana-message",
  "solana-signer",
  "solana-transaction",
-]
-
-[[package]]
-name = "create-token-pinocchio-program"
-version = "0.1.0"
-dependencies = [
- "pinocchio",
- "pinocchio-log",
- "pinocchio-system",
- "pinocchio-token",
-]
-
-[[package]]
-name = "create-token-program"
-version = "0.1.0"
-dependencies = [
- "borsh",
- "solana-account-info",
- "solana-cpi",
- "solana-instruction 4.0.0",
- "solana-msg",
- "solana-program-entrypoint",
- "solana-program-error",
- "solana-program-pack",
- "solana-pubkey 4.4.0",
- "solana-system-interface 3.3.0",
- "solana-sysvar 5.0.0",
- "spl-token-interface",
 ]
 
 [[package]]
@@ -2544,18 +2439,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "nft-operations-pinocchio-program"
-version = "0.1.0"
-dependencies = [
- "pinocchio",
- "pinocchio-associated-token-account",
- "pinocchio-log",
- "pinocchio-system",
- "pinocchio-token",
- "solana-address 2.8.0",
-]
-
-[[package]]
 name = "num-bigint"
 version = "0.4.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2704,37 +2587,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "pda-mint-authority-native-program"
-version = "0.1.0"
-dependencies = [
- "borsh",
- "solana-account-info",
- "solana-cpi",
- "solana-instruction 4.0.0",
- "solana-msg",
- "solana-program-entrypoint",
- "solana-program-error",
- "solana-program-pack",
- "solana-pubkey 4.4.0",
- "solana-system-interface 3.3.0",
- "solana-sysvar 5.0.0",
- "spl-associated-token-account-interface",
- "spl-token-interface",
-]
-
-[[package]]
-name = "pda-mint-authority-pinocchio-program"
-version = "0.1.0"
-dependencies = [
- "pinocchio",
- "pinocchio-associated-token-account",
- "pinocchio-log",
- "pinocchio-system",
- "pinocchio-token",
- "solana-address 2.8.0",
-]
-
-[[package]]
 name = "pda-rent-payer"
 version = "0.1.0"
 dependencies = [
@@ -2859,6 +2711,21 @@ dependencies = [
  "solana-address 2.8.0",
  "solana-instruction-view",
  "solana-program-error",
+]
+
+[[package]]
+name = "pinocchio-token-2022"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3a3c164973916f044bebff3c8cb4467088bafb13cbdb818522b9ca8782940d06"
+dependencies = [
+ "pinocchio-token",
+ "solana-account-view",
+ "solana-address 2.8.0",
+ "solana-instruction-view",
+ "solana-nullable",
+ "solana-program-error",
+ "solana-zero-copy",
 ]
 
 [[package]]
@@ -3225,41 +3092,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d25bf25ec5ae4a3f1b92f929810509a2f53d7dca2f50b794ff57e3face536c8f"
 dependencies = [
  "rand_core 0.6.4",
-]
-
-[[package]]
-name = "realloc-pinocchio-program"
-version = "0.1.0"
-dependencies = [
- "litesvm",
- "pinocchio",
- "pinocchio-log",
- "pinocchio-system",
- "solana-instruction 4.0.0",
- "solana-keypair",
- "solana-native-token",
- "solana-pubkey 4.4.0",
- "solana-system-interface 3.3.0",
- "solana-transaction",
-]
-
-[[package]]
-name = "realloc-program"
-version = "0.1.0"
-dependencies = [
- "borsh",
- "litesvm",
- "solana-account-info",
- "solana-cpi",
- "solana-instruction 4.0.0",
- "solana-keypair",
- "solana-native-token",
- "solana-program-entrypoint",
- "solana-program-error",
- "solana-pubkey 4.4.0",
- "solana-system-interface 3.3.0",
- "solana-sysvar 5.0.0",
- "solana-transaction",
 ]
 
 [[package]]
@@ -5834,166 +5666,55 @@ dependencies = [
 ]
 
 [[package]]
-name = "token-2022-default-account-state-pinocchio-program"
+name = "token-2022-extensions-native-program"
 version = "0.1.0"
 dependencies = [
- "pinocchio",
- "pinocchio-log",
- "pinocchio-system",
+ "solana-account-info",
+ "solana-cpi",
+ "solana-program-entrypoint",
+ "solana-program-error",
+ "solana-pubkey 4.4.0",
+ "solana-system-interface 3.3.0",
+ "solana-sysvar 5.0.0",
+ "spl-token-2022-interface",
 ]
 
 [[package]]
-name = "token-2022-default-account-state-program"
+name = "token-2022-extensions-pinocchio-program"
+version = "0.1.0"
+dependencies = [
+ "pinocchio",
+ "pinocchio-system",
+ "pinocchio-token-2022",
+]
+
+[[package]]
+name = "token-metadata-native-program"
 version = "0.1.0"
 dependencies = [
  "borsh",
  "solana-account-info",
  "solana-cpi",
- "solana-msg",
+ "solana-instruction 4.0.0",
  "solana-program-entrypoint",
  "solana-program-error",
+ "solana-program-pack",
  "solana-pubkey 4.4.0",
  "solana-system-interface 3.3.0",
  "solana-sysvar 5.0.0",
  "spl-associated-token-account-interface",
- "spl-token-2022-interface",
  "spl-token-interface",
 ]
 
 [[package]]
-name = "token-2022-immutable-owner-pinocchio-program"
+name = "token-metadata-pinocchio-program"
 version = "0.1.0"
 dependencies = [
  "pinocchio",
- "pinocchio-log",
+ "pinocchio-associated-token-account",
  "pinocchio-system",
-]
-
-[[package]]
-name = "token-2022-interest-bearing-pinocchio-program"
-version = "0.1.0"
-dependencies = [
- "pinocchio",
- "pinocchio-log",
- "pinocchio-system",
-]
-
-[[package]]
-name = "token-2022-memo-transfer-pinocchio-program"
-version = "0.1.0"
-dependencies = [
- "pinocchio",
- "pinocchio-log",
- "pinocchio-system",
-]
-
-[[package]]
-name = "token-2022-mint-close-authority-pinocchio-program"
-version = "0.1.0"
-dependencies = [
- "pinocchio",
- "pinocchio-log",
- "pinocchio-system",
-]
-
-[[package]]
-name = "token-2022-mint-close-authority-program"
-version = "0.1.0"
-dependencies = [
- "borsh",
- "solana-account-info",
- "solana-cpi",
- "solana-msg",
- "solana-program-entrypoint",
- "solana-program-error",
- "solana-pubkey 4.4.0",
- "solana-system-interface 3.3.0",
- "solana-sysvar 5.0.0",
- "spl-token-2022-interface",
-]
-
-[[package]]
-name = "token-2022-multiple-extensions-pinocchio-program"
-version = "0.1.0"
-dependencies = [
- "pinocchio",
- "pinocchio-log",
- "pinocchio-system",
-]
-
-[[package]]
-name = "token-2022-multiple-extensions-program"
-version = "0.1.0"
-dependencies = [
- "borsh",
- "solana-account-info",
- "solana-cpi",
- "solana-msg",
- "solana-program-entrypoint",
- "solana-program-error",
- "solana-pubkey 4.4.0",
- "solana-system-interface 3.3.0",
- "solana-sysvar 5.0.0",
- "spl-token-2022-interface",
-]
-
-[[package]]
-name = "token-2022-non-transferable-pinocchio-program"
-version = "0.1.0"
-dependencies = [
- "pinocchio",
- "pinocchio-log",
- "pinocchio-system",
-]
-
-[[package]]
-name = "token-2022-non-transferable-program"
-version = "0.1.0"
-dependencies = [
- "borsh",
- "solana-account-info",
- "solana-cpi",
- "solana-msg",
- "solana-program-entrypoint",
- "solana-program-error",
- "solana-pubkey 4.4.0",
- "solana-system-interface 3.3.0",
- "solana-sysvar 5.0.0",
- "spl-token-2022-interface",
-]
-
-[[package]]
-name = "token-2022-permanent-delegate-pinocchio-program"
-version = "0.1.0"
-dependencies = [
- "pinocchio",
- "pinocchio-log",
- "pinocchio-system",
-]
-
-[[package]]
-name = "token-2022-transfer-fee-pinocchio-program"
-version = "0.1.0"
-dependencies = [
- "pinocchio",
- "pinocchio-log",
- "pinocchio-system",
-]
-
-[[package]]
-name = "token-2022-transfer-fees-program"
-version = "0.1.0"
-dependencies = [
- "borsh",
- "solana-account-info",
- "solana-cpi",
- "solana-msg",
- "solana-program-entrypoint",
- "solana-program-error",
- "solana-pubkey 4.4.0",
- "solana-system-interface 3.3.0",
- "solana-sysvar 5.0.0",
- "spl-token-2022-interface",
+ "pinocchio-token",
+ "solana-address 2.8.0",
 ]
 
 [[package]]

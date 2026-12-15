@@ -1,0 +1,32 @@
+[package]
+name = "account-lifecycle"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "account_lifecycle"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build"]
+anchor-debug = []
+custom-heap = []
+custom-panic = []
+
+[dependencies]
+anchor-lang = "1.2.1"
+
+[dev-dependencies]
+litesvm = "0.18.1"
+solana-keypair = "3.1.2"
+solana-message = "4.6.0"
+solana-signer = "3.0.1"
+solana-transaction = "4.3.0"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

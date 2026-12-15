@@ -1,57 +1,17 @@
-# Create an SPL Token
+# Create an SPL token
 
-This example demonstrates how to create an SPL Token on Solana with some metadata such as a token symbol and icon.
+The runnable examples moved to [token metadata](../token-metadata/README.md#create-token). Choose a framework and run the commands from its directory.
 
----
+[Anchor](../token-metadata/anchor/README.md#create-token) · [Pinocchio](../token-metadata/pinocchio/README.md#create-token) · [Native Rust](../token-metadata/native/README.md#create-token)
 
-All tokens - including Non-Fungible Tokens (NFTs) are SPL Tokens on Solana.
+## How decimals work
 
-They follow the SPL Token standard (similar to ERC-20).
+The mint stores the number of decimal places. With nine decimals, one whole token equals 1,000,000,000 base units. With zero decimals, each base unit represents one whole token. Creating a zero-decimal mint alone does not issue an NFT.
 
-```text
-Default SPL Tokens  :   9 decimals
-NFTs                :   0 decimals
-```
+## Mint and metadata
 
-### How Decimals Work
+1. Create a mint account and fund its rent-exempt balance.
+2. Initialize the mint with its decimals and authorities. The mint tracks the total supply.
+3. Create a separate Metaplex metadata account for the mint. It records a name, symbol and URI. The URI can point to a JSON document that includes the image URL.
 
-```text
-Consider token JOE with 9 decimals:
-
-    1 JOE = quantity * 10 ^ (-1 * decimals) = 1 * 10 ^ (-1 * 9) = 0.000000001
-```
-
-### Mint & Metadata
-
-SPL Tokens on Solana are referred to as a Mint.
-
-A Mint is defined by a specific type of account on Solana that describes information about a token:
-
-```TypeScript
-{
-    isInitialized,
-    supply,             // The current supply of this token mint on Solana
-    decimals,           // The number of decimals this mint breaks down to
-    mintAuthority,      // The account who can authorize minting of new tokens
-    freezeAuthority,    // The account who can authorize freezing of tokens
-}
-```
-
-Any metadata about this Mint - such as a nickname, symbol, or image - is stored in a **separate** account called a Metadata Account:
-
-```TypeScript
-{
-    title,
-    symbol,
-    uri,                // The URI to the hosted image
-}
-```
-
-> Project Metaplex is the standard for SPL Token metadata on Solana  
-> You can use [Metaplex's Token Metadata Program](https://docs.metaplex.com/) to create metadata for your token.
-
-### Steps to Create an SPL Token
-
-1. Create an account for the Mint.
-2. Initialize that account as a Mint Account.
-3. Create a metadata account associated with that Mint Account.
+To see how a program signs for a mint, continue to [PDA mint authority](../token-metadata/README.md#pda-mint-authority).
