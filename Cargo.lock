@@ -2862,6 +2862,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "pinocchio-token-2022"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3a3c164973916f044bebff3c8cb4467088bafb13cbdb818522b9ca8782940d06"
+dependencies = [
+ "pinocchio-token",
+ "solana-account-view",
+ "solana-address 2.7.0",
+ "solana-instruction-view",
+ "solana-nullable",
+ "solana-program-error",
+ "solana-zero-copy",
+]
+
+[[package]]
 name = "pkcs8"
 version = "0.10.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5834,15 +5849,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "token-2022-default-account-state-pinocchio-program"
-version = "0.1.0"
-dependencies = [
- "pinocchio",
- "pinocchio-log",
- "pinocchio-system",
-]
-
-[[package]]
 name = "token-2022-default-account-state-program"
 version = "0.1.0"
 dependencies = [
@@ -5861,39 +5867,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "token-2022-immutable-owner-pinocchio-program"
+name = "token-2022-extensions-pinocchio-program"
 version = "0.1.0"
 dependencies = [
  "pinocchio",
- "pinocchio-log",
  "pinocchio-system",
-]
-
-[[package]]
-name = "token-2022-interest-bearing-pinocchio-program"
-version = "0.1.0"
-dependencies = [
- "pinocchio",
- "pinocchio-log",
- "pinocchio-system",
-]
-
-[[package]]
-name = "token-2022-memo-transfer-pinocchio-program"
-version = "0.1.0"
-dependencies = [
- "pinocchio",
- "pinocchio-log",
- "pinocchio-system",
-]
-
-[[package]]
-name = "token-2022-mint-close-authority-pinocchio-program"
-version = "0.1.0"
-dependencies = [
- "pinocchio",
- "pinocchio-log",
- "pinocchio-system",
+ "pinocchio-token-2022",
 ]
 
 [[package]]
@@ -5913,15 +5892,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "token-2022-multiple-extensions-pinocchio-program"
-version = "0.1.0"
-dependencies = [
- "pinocchio",
- "pinocchio-log",
- "pinocchio-system",
-]
-
-[[package]]
 name = "token-2022-multiple-extensions-program"
 version = "0.1.0"
 dependencies = [
@@ -5938,15 +5908,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "token-2022-non-transferable-pinocchio-program"
-version = "0.1.0"
-dependencies = [
- "pinocchio",
- "pinocchio-log",
- "pinocchio-system",
-]
-
-[[package]]
 name = "token-2022-non-transferable-program"
 version = "0.1.0"
 dependencies = [
@@ -5960,24 +5921,6 @@ dependencies = [
  "solana-system-interface 3.3.0",
  "solana-sysvar 5.0.0",
  "spl-token-2022-interface",
-]
-
-[[package]]
-name = "token-2022-permanent-delegate-pinocchio-program"
-version = "0.1.0"
-dependencies = [
- "pinocchio",
- "pinocchio-log",
- "pinocchio-system",
-]
-
-[[package]]
-name = "token-2022-transfer-fee-pinocchio-program"
-version = "0.1.0"
-dependencies = [
- "pinocchio",
- "pinocchio-log",
- "pinocchio-system",
 ]
 
 [[package]]
