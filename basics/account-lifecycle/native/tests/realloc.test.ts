@@ -28,6 +28,30 @@ describe('Realloc', () => {
         assert.equal(svm.getBalance(user.address)! - balance, original.lamports - smaller.lamports);
     });
 
+    it('Changes the layout tag without moving lamports when both records have the same size', async () => {
+        const { svm, user, apply, send, read } = await setup();
+        await apply(instruction.create, address.encode(initial));
+        await apply(instruction.reallocAddress, region.encode(location));
+        const extended = read();
+        const balance = svm.getBalance(user.address);
+        const sameSizeJob = { ...job, company: 'Solana Beach Research Group' };
+        const payload = work.encode(sameSizeJob);
+        assert.equal(extended.data[0], layout.extended);
+        assert.equal(payload.length + 1, extended.data.length);
+
+        await apply(instruction.reallocWork, payload);
+        const updated = read();
+        assert.equal(updated.data.length, extended.data.length);
+        assert.equal(updated.data[0], layout.work);
+        assert.deepEqual(work.decode(updated.data, 1), sameSizeJob);
+        assert.equal(updated.lamports, extended.lamports);
+        assert.equal(svm.getBalance(user.address), balance);
+
+        const retry = await send(instruction.reallocWork, payload);
+        assert(retry instanceof FailedTransactionMetadata);
+        assert.include(retry.err().toString(), 'InvalidAccountData');
+    });
+
     it('Uses existing funds when rent is already covered', async () => {
         const { svm, profile, user, apply, read } = await setup();
         await apply(instruction.create, address.encode(initial));

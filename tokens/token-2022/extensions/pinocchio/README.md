@@ -1,6 +1,6 @@
 # Token-2022 extensions with Pinocchio
 
-[Token-2022 extensions by framework](../README.md#find-your-example)
+[Token-2022 extensions by framework](../README.md#find-your-example) · [Solana token extensions documentation](https://solana.com/developers/docs/tokens/extensions)
 
 This program demonstrates nine ways to configure a mint or token account. Each row links to a complete instruction and its LiteSVM test. Start with **Non-transferable**, then compare it with **Multiple extensions** to see how to add a close authority to the same mint.
 

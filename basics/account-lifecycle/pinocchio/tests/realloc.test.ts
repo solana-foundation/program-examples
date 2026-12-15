@@ -31,16 +31,22 @@ describe('Reallocation', () => {
         assert.instanceOf(await send(1, address.encode(initial)), FailedTransactionMetadata);
     });
 
-    it('Uses existing funds when rent is already covered', async () => {
+    it('Uses surplus lamports for growth and refunds the full excess on shrink', async () => {
         const { svm, profile, user, apply, read } = await setup();
         await apply(0, address.encode(initial));
         svm.airdrop(profile, lamports(5_000_000n));
-        const balance = svm.getBalance(user.address);
+        const balance = svm.getBalance(user.address)!;
         const funds = read().lamports;
+        assert.isTrue(funds > svm.minimumBalanceForRentExemption(61n));
         await apply(2, region.encode(location));
         assert.equal(svm.getBalance(user.address), balance);
         assert.equal(read().lamports, funds);
         assert.deepEqual(region.decode(read().data, 49), location);
+
+        await apply(3, work.encode(job));
+        const minimum = svm.minimumBalanceForRentExemption(25n);
+        assert.equal(read().lamports, minimum);
+        assert.equal(svm.getBalance(user.address)! - balance, funds - minimum);
     });
 
     it('Rejects shrinking before growth or growing twice', async () => {
