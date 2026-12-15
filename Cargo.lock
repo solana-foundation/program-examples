@@ -35,20 +35,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "account-data-pinocchio-program"
+name = "account-lifecycle-pinocchio-program"
 version = "0.1.0"
 dependencies = [
- "litesvm",
  "pinocchio",
- "pinocchio-log",
  "pinocchio-system",
- "solana-keypair",
- "solana-message",
- "solana-native-token",
- "solana-pubkey 4.3.0",
- "solana-signer",
- "solana-system-interface 3.3.0",
- "solana-transaction",
+ "solana-address 2.7.0",
 ]
 
 [[package]]
@@ -1181,26 +1173,6 @@ dependencies = [
  "solana-system-interface 3.3.0",
  "solana-sysvar 5.0.0",
  "solana-transaction",
-]
-
-[[package]]
-name = "close-account-pinocchio-program"
-version = "0.1.0"
-dependencies = [
- "litesvm",
- "pinocchio",
- "pinocchio-log",
- "pinocchio-system",
- "solana-instruction 3.5.1",
- "solana-instruction-error 2.5.0",
- "solana-keypair",
- "solana-message",
- "solana-native-token",
- "solana-pubkey 4.3.0",
- "solana-signer",
- "solana-system-interface 3.3.0",
- "solana-transaction",
- "solana-transaction-error",
 ]
 
 [[package]]
@@ -3240,22 +3212,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d25bf25ec5ae4a3f1b92f929810509a2f53d7dca2f50b794ff57e3face536c8f"
 dependencies = [
  "rand_core 0.6.4",
-]
-
-[[package]]
-name = "realloc-pinocchio-program"
-version = "0.1.0"
-dependencies = [
- "litesvm",
- "pinocchio",
- "pinocchio-log",
- "pinocchio-system",
- "solana-instruction 3.5.1",
- "solana-keypair",
- "solana-native-token",
- "solana-pubkey 4.3.0",
- "solana-system-interface 3.3.0",
- "solana-transaction",
 ]
 
 [[package]]

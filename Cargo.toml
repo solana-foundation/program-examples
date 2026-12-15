@@ -2,14 +2,12 @@
 members = [
     #basics
     "basics/account-data/native/program",
-    "basics/account-data/pinocchio/program",
     "basics/account-data/anchor/programs/anchor-program-example",
     "basics/checking-accounts/native/program",
     "basics/checking-accounts/pinocchio/program",
     "basics/checking-accounts/anchor/programs/anchor-program-example",
     "basics/checking-accounts/asm",
     "basics/close-account/native/program",
-    "basics/close-account/pinocchio/program",
     "basics/close-account/anchor/programs/close-account",
     "basics/counter/native/program",
     "basics/counter/pinocchio/program",
@@ -34,7 +32,7 @@ members = [
     "basics/program-derived-addresses/pinocchio/program",
     "basics/program-derived-addresses/anchor/programs/*",
     "basics/realloc/native/program",
-    "basics/realloc/pinocchio/program",
+    "basics/account-lifecycle/pinocchio/program",
     "basics/realloc/anchor/programs/*",
     "basics/favorites/native/program",
     "basics/favorites/pinocchio/program",
