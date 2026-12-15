@@ -8,10 +8,10 @@ version = "0.1.0"
 dependencies = [
  "anchor-lang",
  "litesvm",
- "solana-keypair",
- "solana-message",
- "solana-signer",
- "solana-transaction",
+ "solana-keypair 3.1.2",
+ "solana-message 4.6.0",
+ "solana-signer 3.0.1",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -22,16 +22,16 @@ dependencies = [
  "litesvm",
  "solana-account-info",
  "solana-cpi",
- "solana-keypair",
- "solana-message",
+ "solana-keypair 3.1.2",
+ "solana-message 4.6.0",
  "solana-native-token",
  "solana-program-entrypoint",
  "solana-program-error",
- "solana-pubkey 4.3.0",
- "solana-signer",
+ "solana-pubkey 4.4.0",
+ "solana-signer 3.0.1",
  "solana-system-interface 3.3.0",
  "solana-sysvar 5.0.0",
- "solana-transaction",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -42,13 +42,13 @@ dependencies = [
  "pinocchio",
  "pinocchio-log",
  "pinocchio-system",
- "solana-keypair",
- "solana-message",
+ "solana-keypair 3.1.2",
+ "solana-message 4.6.0",
  "solana-native-token",
- "solana-pubkey 4.3.0",
- "solana-signer",
+ "solana-pubkey 4.4.0",
+ "solana-signer 3.0.1",
  "solana-system-interface 3.3.0",
- "solana-transaction",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -96,8 +96,8 @@ dependencies = [
  "ahash",
  "solana-epoch-schedule",
  "solana-hash",
- "solana-keypair",
- "solana-pubkey 4.3.0",
+ "solana-keypair 3.1.2",
+ "solana-pubkey 4.4.0",
  "solana-sha256-hasher",
  "solana-svm-feature-set",
 ]
@@ -109,7 +109,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "70e51a2c2a18b4dad3381f2e2df639d56fb58dbad50f3473367fcdbf029e7f95"
 dependencies = [
  "agave-feature-set",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-sdk-ids",
 ]
 
@@ -121,14 +121,14 @@ checksum = "83adf0eb2a269e96090deb451df68e72ed03bc3005bd8222dd82bdf33f8fbd08"
 dependencies = [
  "bytes",
  "solana-hash",
- "solana-message",
+ "solana-message 4.6.0",
  "solana-packet",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-sdk-ids",
  "solana-short-vec",
  "solana-signature",
  "solana-svm-transaction",
- "solana-transaction",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -138,7 +138,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ee2b2e91eb5db869ce567ad25f44ac14e1e3d1017d9866214b4314c108909860"
 dependencies = [
  "cfg-if",
- "getrandom 0.3.4",
  "getrandom 0.4.4",
  "once_cell",
  "serde",
@@ -359,10 +358,10 @@ version = "0.1.0"
 dependencies = [
  "anchor-lang",
  "litesvm",
- "solana-keypair",
- "solana-message",
- "solana-signer",
- "solana-transaction",
+ "solana-keypair 3.1.2",
+ "solana-message 4.6.0",
+ "solana-signer 3.0.1",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -763,13 +762,13 @@ name = "asm"
 version = "0.1.0"
 dependencies = [
  "litesvm",
- "solana-address 2.7.0",
- "solana-instruction 3.5.1",
- "solana-keypair",
+ "solana-address 2.8.0",
+ "solana-instruction 4.0.0",
+ "solana-keypair 3.1.2",
  "solana-native-token",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-system-interface 3.3.0",
- "solana-transaction",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -884,7 +883,7 @@ name = "bls-multisig-bls12-381-pinocchio-program"
 version = "0.1.0"
 dependencies = [
  "pinocchio",
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
  "solana-define-syscall 5.4.0",
 ]
 
@@ -893,7 +892,7 @@ name = "bls-multisig-bn254-pinocchio-program"
 version = "0.1.0"
 dependencies = [
  "pinocchio",
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
  "solana-define-syscall 5.4.0",
 ]
 
@@ -903,12 +902,12 @@ version = "0.1.0"
 dependencies = [
  "litesvm",
  "pinocchio",
- "solana-address 2.7.0",
- "solana-instruction 3.5.1",
- "solana-keypair",
+ "solana-address 2.8.0",
+ "solana-instruction 4.0.0",
+ "solana-keypair 3.1.2",
  "solana-native-token",
- "solana-signer",
- "solana-transaction",
+ "solana-signer 3.0.1",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -945,12 +944,12 @@ version = "0.1.0"
 dependencies = [
  "litesvm",
  "pinocchio",
- "solana-address 2.7.0",
- "solana-instruction 3.5.1",
- "solana-keypair",
+ "solana-address 2.8.0",
+ "solana-instruction 4.0.0",
+ "solana-keypair 3.1.2",
  "solana-native-token",
- "solana-signer",
- "solana-transaction",
+ "solana-signer 3.0.1",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -1056,10 +1055,10 @@ version = "0.1.0"
 dependencies = [
  "anchor-lang",
  "litesvm",
- "solana-keypair",
- "solana-message",
- "solana-signer",
- "solana-transaction",
+ "solana-keypair 3.1.2",
+ "solana-message 4.6.0",
+ "solana-signer 3.0.1",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -1100,13 +1099,14 @@ name = "checking-account-asm-program"
 version = "0.1.0"
 dependencies = [
  "litesvm",
- "solana-instruction 3.5.1",
- "solana-keypair",
+ "solana-instruction 4.0.0",
+ "solana-instruction-error 2.5.0",
+ "solana-keypair 3.1.2",
  "solana-native-token",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-system-interface 3.3.0",
- "solana-transaction",
- "solana-transaction-error",
+ "solana-transaction 4.3.0",
+ "solana-transaction-error 3.4.0",
 ]
 
 [[package]]
@@ -1115,10 +1115,10 @@ version = "0.1.0"
 dependencies = [
  "anchor-lang",
  "litesvm",
- "solana-keypair",
- "solana-message",
- "solana-signer",
- "solana-transaction",
+ "solana-keypair 3.1.2",
+ "solana-message 4.6.0",
+ "solana-signer 3.0.1",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -1127,15 +1127,15 @@ version = "0.1.0"
 dependencies = [
  "litesvm",
  "solana-account-info",
- "solana-keypair",
+ "solana-keypair 3.1.2",
  "solana-msg",
  "solana-native-token",
  "solana-program-entrypoint",
  "solana-program-error",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-sdk",
  "solana-system-interface 3.3.0",
- "solana-transaction",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -1146,12 +1146,12 @@ dependencies = [
  "pinocchio",
  "pinocchio-log",
  "pinocchio-system",
- "solana-keypair",
+ "solana-keypair 3.1.2",
  "solana-native-token",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-sdk",
  "solana-system-interface 3.3.0",
- "solana-transaction",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -1172,15 +1172,15 @@ dependencies = [
  "litesvm",
  "solana-account-info",
  "solana-cpi",
- "solana-instruction 3.5.1",
- "solana-keypair",
+ "solana-instruction 4.0.0",
+ "solana-keypair 3.1.2",
  "solana-native-token",
  "solana-program-entrypoint",
  "solana-program-error",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-system-interface 3.3.0",
  "solana-sysvar 5.0.0",
- "solana-transaction",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -1191,16 +1191,16 @@ dependencies = [
  "pinocchio",
  "pinocchio-log",
  "pinocchio-system",
- "solana-instruction 3.5.1",
+ "solana-instruction 4.0.0",
  "solana-instruction-error 2.5.0",
- "solana-keypair",
- "solana-message",
+ "solana-keypair 3.1.2",
+ "solana-message 4.6.0",
  "solana-native-token",
- "solana-pubkey 4.3.0",
- "solana-signer",
+ "solana-pubkey 4.4.0",
+ "solana-signer 3.0.1",
  "solana-system-interface 3.3.0",
- "solana-transaction",
- "solana-transaction-error",
+ "solana-transaction 4.3.0",
+ "solana-transaction-error 3.4.0",
 ]
 
 [[package]]
@@ -1209,10 +1209,10 @@ version = "0.1.0"
 dependencies = [
  "anchor-lang",
  "litesvm",
- "solana-keypair",
- "solana-message",
- "solana-signer",
- "solana-transaction",
+ "solana-keypair 3.1.2",
+ "solana-message 4.6.0",
+ "solana-signer 3.0.1",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -1269,16 +1269,16 @@ dependencies = [
  "borsh",
  "litesvm",
  "solana-account-info",
- "solana-instruction 3.5.1",
- "solana-keypair",
+ "solana-instruction 4.0.0",
+ "solana-keypair 3.1.2",
  "solana-msg",
  "solana-native-token",
  "solana-program-entrypoint",
  "solana-program-error",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-rent 4.4.0",
  "solana-system-interface 3.3.0",
- "solana-transaction",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -1288,14 +1288,14 @@ dependencies = [
  "litesvm",
  "pinocchio",
  "pinocchio-log",
- "solana-address 2.7.0",
- "solana-instruction 3.5.1",
- "solana-keypair",
+ "solana-address 2.8.0",
+ "solana-instruction 4.0.0",
+ "solana-keypair 3.1.2",
  "solana-native-token",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-rent 4.4.0",
  "solana-system-interface 3.3.0",
- "solana-transaction",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -1304,10 +1304,10 @@ version = "0.1.0"
 dependencies = [
  "anchor-lang",
  "litesvm",
- "solana-keypair",
- "solana-message",
- "solana-signer",
- "solana-transaction",
+ "solana-keypair 3.1.2",
+ "solana-message 4.6.0",
+ "solana-signer 3.0.1",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -1339,12 +1339,12 @@ name = "create-account-asm-program"
 version = "0.1.0"
 dependencies = [
  "litesvm",
- "solana-instruction 3.5.1",
- "solana-keypair",
+ "solana-instruction 4.0.0",
+ "solana-keypair 3.1.2",
  "solana-native-token",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-system-interface 3.3.0",
- "solana-transaction",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -1355,12 +1355,12 @@ dependencies = [
  "pinocchio",
  "pinocchio-log",
  "pinocchio-system",
- "solana-instruction 3.5.1",
- "solana-keypair",
+ "solana-instruction 4.0.0",
+ "solana-keypair 3.1.2",
  "solana-native-token",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-system-interface 3.3.0",
- "solana-transaction",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -1370,16 +1370,16 @@ dependencies = [
  "litesvm",
  "solana-account-info",
  "solana-cpi",
- "solana-instruction 3.5.1",
- "solana-keypair",
+ "solana-instruction 4.0.0",
+ "solana-keypair 3.1.2",
  "solana-msg",
  "solana-native-token",
  "solana-program-entrypoint",
  "solana-program-error",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-system-interface 3.3.0",
  "solana-sysvar 5.0.0",
- "solana-transaction",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -1388,10 +1388,10 @@ version = "0.1.0"
 dependencies = [
  "anchor-lang",
  "litesvm",
- "solana-keypair",
- "solana-message",
- "solana-signer",
- "solana-transaction",
+ "solana-keypair 3.1.2",
+ "solana-message 4.6.0",
+ "solana-signer 3.0.1",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -1411,12 +1411,12 @@ dependencies = [
  "borsh",
  "solana-account-info",
  "solana-cpi",
- "solana-instruction 3.5.1",
+ "solana-instruction 4.0.0",
  "solana-msg",
  "solana-program-entrypoint",
  "solana-program-error",
  "solana-program-pack",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-system-interface 3.3.0",
  "solana-sysvar 5.0.0",
  "spl-token-interface",
@@ -1714,18 +1714,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "ed25519-dalek-bip32"
-version = "0.3.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6b49a684b133c4980d7ee783936af771516011c8cd15f429dbda77245e282f03"
-dependencies = [
- "derivation-path",
- "ed25519-dalek",
- "hmac 0.12.1",
- "sha2 0.10.9",
-]
-
-[[package]]
 name = "educe"
 version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1820,7 +1808,7 @@ dependencies = [
  "solana-program-entrypoint",
  "solana-program-error",
  "solana-program-pack",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-system-interface 3.3.0",
  "solana-sysvar 5.0.0",
  "spl-associated-token-account-interface",
@@ -1837,7 +1825,7 @@ dependencies = [
  "pinocchio-log",
  "pinocchio-system",
  "pinocchio-token",
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
 ]
 
 [[package]]
@@ -1848,16 +1836,16 @@ dependencies = [
  "litesvm",
  "solana-account-info",
  "solana-cpi",
- "solana-instruction 3.5.1",
- "solana-keypair",
+ "solana-instruction 4.0.0",
+ "solana-keypair 3.1.2",
  "solana-msg",
  "solana-native-token",
  "solana-program-entrypoint",
  "solana-program-error",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-system-interface 3.3.0",
  "solana-sysvar 5.0.0",
- "solana-transaction",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -1868,13 +1856,13 @@ dependencies = [
  "pinocchio",
  "pinocchio-log",
  "pinocchio-system",
- "solana-address 2.7.0",
- "solana-instruction 3.5.1",
- "solana-keypair",
+ "solana-address 2.8.0",
+ "solana-instruction 4.0.0",
+ "solana-keypair 3.1.2",
  "solana-native-token",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-system-interface 3.3.0",
- "solana-transaction",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -2049,7 +2037,7 @@ dependencies = [
  "ark-snark",
  "ark-std 0.5.0",
  "pinocchio",
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
  "solana-define-syscall 5.4.0",
 ]
 
@@ -2065,7 +2053,7 @@ dependencies = [
  "ark-snark",
  "ark-std 0.5.0",
  "pinocchio",
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
  "solana-define-syscall 5.4.0",
 ]
 
@@ -2099,10 +2087,10 @@ version = "0.1.0"
 dependencies = [
  "anchor-lang",
  "litesvm",
- "solana-keypair",
- "solana-message",
- "solana-signer",
- "solana-transaction",
+ "solana-keypair 3.1.2",
+ "solana-message 4.6.0",
+ "solana-signer 3.0.1",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -2155,10 +2143,10 @@ version = "0.1.0"
 dependencies = [
  "anchor-lang",
  "litesvm",
- "solana-keypair",
- "solana-message",
- "solana-signer",
- "solana-transaction",
+ "solana-keypair 3.1.2",
+ "solana-message 4.6.0",
+ "solana-signer 3.0.1",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -2166,12 +2154,12 @@ name = "hello-solana-asm-program"
 version = "0.1.0"
 dependencies = [
  "litesvm",
- "solana-instruction 3.5.1",
- "solana-keypair",
+ "solana-instruction 4.0.0",
+ "solana-keypair 3.1.2",
  "solana-native-token",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-system-interface 3.3.0",
- "solana-transaction",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -2180,14 +2168,14 @@ version = "0.1.0"
 dependencies = [
  "litesvm",
  "solana-account-info",
- "solana-instruction 3.5.1",
- "solana-keypair",
+ "solana-instruction 4.0.0",
+ "solana-keypair 3.1.2",
  "solana-msg",
  "solana-native-token",
  "solana-program-entrypoint",
  "solana-program-error",
- "solana-pubkey 4.3.0",
- "solana-transaction",
+ "solana-pubkey 4.4.0",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -2447,9 +2435,9 @@ dependencies = [
 
 [[package]]
 name = "litesvm"
-version = "0.18.1"
+version = "0.18.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b8fe187ac113cebaa49af5dce82dfd1084177e5434d78815f409a6a22676b294"
+checksum = "b2a6dbf0032ee4d7020b10907a679e1aaa686418a809bd25c8b9e25d580ea9f0"
 dependencies = [
  "agave-feature-set",
  "agave-reserved-account-keys",
@@ -2457,8 +2445,8 @@ dependencies = [
  "indexmap",
  "itertools 0.15.0",
  "log",
- "solana-account",
- "solana-address 2.7.0",
+ "solana-account 4.7.0",
+ "solana-address 2.8.0",
  "solana-address-lookup-table-interface",
  "solana-builtins",
  "solana-clock 3.2.1",
@@ -2474,11 +2462,11 @@ dependencies = [
  "solana-instruction 3.5.1",
  "solana-instruction-error 2.5.0",
  "solana-instructions-sysvar 4.0.0",
- "solana-keypair",
+ "solana-keypair 3.1.2",
  "solana-last-restart-slot",
  "solana-loader-v3-interface 8.1.1",
  "solana-loader-v4-interface",
- "solana-message",
+ "solana-message 4.6.0",
  "solana-native-token",
  "solana-nonce",
  "solana-nonce-account",
@@ -2490,7 +2478,7 @@ dependencies = [
  "solana-sdk-ids",
  "solana-sha256-hasher",
  "solana-signature",
- "solana-signer",
+ "solana-signer 3.0.1",
  "solana-slot-hashes 3.2.0",
  "solana-slot-history",
  "solana-stake-history 1.1.0",
@@ -2503,9 +2491,9 @@ dependencies = [
  "solana-system-program",
  "solana-sysvar 4.2.0",
  "solana-sysvar-id",
- "solana-transaction",
+ "solana-transaction 4.3.0",
  "solana-transaction-context",
- "solana-transaction-error",
+ "solana-transaction-error 3.4.0",
  "thiserror 2.0.21",
  "wincode",
 ]
@@ -2552,7 +2540,7 @@ dependencies = [
  "pinocchio-log",
  "pinocchio-system",
  "pinocchio-token",
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
 ]
 
 [[package]]
@@ -2710,12 +2698,12 @@ dependencies = [
  "borsh",
  "solana-account-info",
  "solana-cpi",
- "solana-instruction 3.5.1",
+ "solana-instruction 4.0.0",
  "solana-msg",
  "solana-program-entrypoint",
  "solana-program-error",
  "solana-program-pack",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-system-interface 3.3.0",
  "solana-sysvar 5.0.0",
  "spl-associated-token-account-interface",
@@ -2731,7 +2719,7 @@ dependencies = [
  "pinocchio-log",
  "pinocchio-system",
  "pinocchio-token",
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
 ]
 
 [[package]]
@@ -2740,10 +2728,10 @@ version = "0.1.0"
 dependencies = [
  "anchor-lang",
  "litesvm",
- "solana-keypair",
- "solana-message",
- "solana-signer",
- "solana-transaction",
+ "solana-keypair 3.1.2",
+ "solana-message 4.6.0",
+ "solana-signer 3.0.1",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -2754,13 +2742,13 @@ dependencies = [
  "pinocchio",
  "pinocchio-log",
  "pinocchio-system",
- "solana-address 2.7.0",
- "solana-instruction 3.5.1",
- "solana-keypair",
+ "solana-address 2.8.0",
+ "solana-instruction 4.0.0",
+ "solana-keypair 3.1.2",
  "solana-native-token",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-system-interface 3.3.0",
- "solana-transaction",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -2771,15 +2759,15 @@ dependencies = [
  "litesvm",
  "solana-account-info",
  "solana-cpi",
- "solana-instruction 3.5.1",
- "solana-keypair",
+ "solana-instruction 4.0.0",
+ "solana-keypair 3.1.2",
  "solana-native-token",
  "solana-program-entrypoint",
  "solana-program-error",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-system-interface 3.3.0",
  "solana-sysvar 5.0.0",
- "solana-transaction",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -2801,7 +2789,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a6cababcb62a2e739c7078ae16eda02789a6e3edd21bbdded864e85c38a7914d"
 dependencies = [
  "solana-account-view",
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
  "solana-define-syscall 5.4.0",
  "solana-instruction-view",
  "solana-program-error",
@@ -2814,7 +2802,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c552da2a965b33511ac54494e434e69be0ae12da1619a72594b76703c3dca211"
 dependencies = [
  "solana-account-view",
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
  "solana-instruction-view",
  "solana-program-error",
 ]
@@ -2846,7 +2834,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f3ae2ee67b42e2ac797dd88312da473c895660e270d8093e0ba2749b885b5778"
 dependencies = [
  "pinocchio",
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
 ]
 
 [[package]]
@@ -2856,7 +2844,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "217e3259f93a1520e4692b18653dad4d29af54ffc8b3a09819808be85dada074"
 dependencies = [
  "solana-account-view",
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
  "solana-instruction-view",
  "solana-program-error",
 ]
@@ -2907,7 +2895,7 @@ dependencies = [
  "ark-snark",
  "ark-std 0.5.0",
  "pinocchio",
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
  "solana-define-syscall 5.4.0",
 ]
 
@@ -2924,7 +2912,7 @@ dependencies = [
  "ark-std 0.5.0",
  "light-poseidon 0.4.1",
  "pinocchio",
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
  "solana-define-syscall 5.4.0",
 ]
 
@@ -2937,7 +2925,7 @@ dependencies = [
  "ark-ff 0.5.0",
  "ark-std 0.5.0",
  "pinocchio",
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
 ]
 
 [[package]]
@@ -2947,7 +2935,7 @@ dependencies = [
  "ark-bn254 0.5.0",
  "light-poseidon 0.4.1",
  "pinocchio",
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
  "solana-define-syscall 5.4.0",
 ]
 
@@ -3011,10 +2999,10 @@ version = "0.1.0"
 dependencies = [
  "anchor-lang",
  "litesvm",
- "solana-keypair",
- "solana-message",
- "solana-signer",
- "solana-transaction",
+ "solana-keypair 3.1.2",
+ "solana-message 4.6.0",
+ "solana-signer 3.0.1",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -3024,11 +3012,11 @@ dependencies = [
  "litesvm",
  "pinocchio",
  "pinocchio-log",
- "solana-instruction 3.5.1",
- "solana-keypair",
+ "solana-instruction 4.0.0",
+ "solana-keypair 3.1.2",
  "solana-native-token",
- "solana-pubkey 4.3.0",
- "solana-transaction",
+ "solana-pubkey 4.4.0",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -3038,14 +3026,14 @@ dependencies = [
  "borsh",
  "litesvm",
  "solana-account-info",
- "solana-instruction 3.5.1",
- "solana-keypair",
+ "solana-instruction 4.0.0",
+ "solana-keypair 3.1.2",
  "solana-msg",
  "solana-native-token",
  "solana-program-entrypoint",
  "solana-program-error",
- "solana-pubkey 4.3.0",
- "solana-transaction",
+ "solana-pubkey 4.4.0",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -3056,16 +3044,16 @@ dependencies = [
  "litesvm",
  "solana-account-info",
  "solana-cpi",
- "solana-instruction 3.5.1",
- "solana-keypair",
+ "solana-instruction 4.0.0",
+ "solana-keypair 3.1.2",
  "solana-native-token",
  "solana-program-entrypoint",
  "solana-program-error",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-rent 4.4.0",
  "solana-system-interface 3.3.0",
  "solana-sysvar 5.0.0",
- "solana-transaction",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -3075,13 +3063,13 @@ dependencies = [
  "litesvm",
  "pinocchio",
  "pinocchio-system",
- "solana-instruction 3.5.1",
- "solana-keypair",
+ "solana-instruction 4.0.0",
+ "solana-keypair 3.1.2",
  "solana-native-token",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-rent 4.4.0",
  "solana-system-interface 3.3.0",
- "solana-transaction",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -3090,10 +3078,10 @@ version = "0.1.0"
 dependencies = [
  "anchor-lang",
  "litesvm",
- "solana-keypair",
- "solana-message",
- "solana-signer",
- "solana-transaction",
+ "solana-keypair 3.1.2",
+ "solana-message 4.6.0",
+ "solana-signer 3.0.1",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -3235,12 +3223,12 @@ dependencies = [
  "pinocchio",
  "pinocchio-log",
  "pinocchio-system",
- "solana-instruction 3.5.1",
- "solana-keypair",
+ "solana-instruction 4.0.0",
+ "solana-keypair 3.1.2",
  "solana-native-token",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-system-interface 3.3.0",
- "solana-transaction",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -3251,15 +3239,15 @@ dependencies = [
  "litesvm",
  "solana-account-info",
  "solana-cpi",
- "solana-instruction 3.5.1",
- "solana-keypair",
+ "solana-instruction 4.0.0",
+ "solana-keypair 3.1.2",
  "solana-native-token",
  "solana-program-entrypoint",
  "solana-program-error",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-system-interface 3.3.0",
  "solana-sysvar 5.0.0",
- "solana-transaction",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -3307,11 +3295,11 @@ dependencies = [
  "litesvm",
  "pinocchio",
  "pinocchio-log",
- "solana-instruction 3.5.1",
- "solana-keypair",
+ "solana-instruction 4.0.0",
+ "solana-keypair 3.1.2",
  "solana-native-token",
- "solana-pubkey 4.3.0",
- "solana-transaction",
+ "solana-pubkey 4.4.0",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -3321,14 +3309,14 @@ dependencies = [
  "borsh",
  "litesvm",
  "solana-account-info",
- "solana-instruction 3.5.1",
- "solana-keypair",
+ "solana-instruction 4.0.0",
+ "solana-keypair 3.1.2",
  "solana-msg",
  "solana-native-token",
  "solana-program-entrypoint",
  "solana-program-error",
- "solana-pubkey 4.3.0",
- "solana-transaction",
+ "solana-pubkey 4.4.0",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -3598,21 +3586,38 @@ dependencies = [
  "solana-account-info",
  "solana-clock 3.2.1",
  "solana-instruction-error 2.5.0",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-sdk-ids",
  "solana-sysvar 4.2.0",
  "wincode",
 ]
 
 [[package]]
-name = "solana-account-info"
-version = "3.1.1"
+name = "solana-account"
+version = "5.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a9cf16495d9eb53e3d04e72366a33bb1c20c24e78c171d8b8f5978357b63ae95"
+checksum = "a19a89e4abe5053773609fb3653139dd485da0424016365206ea92e549580bbf"
+dependencies = [
+ "bincode",
+ "serde",
+ "serde_bytes",
+ "serde_derive",
+ "solana-account-info",
+ "solana-clock 4.0.0",
+ "solana-instruction-error 3.1.0",
+ "solana-pubkey 4.4.0",
+ "solana-sysvar 5.0.0",
+]
+
+[[package]]
+name = "solana-account-info"
+version = "3.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "57ad0fe88ccbdba196bb7657534e9caf69397e9b503371261eebd9ad1d7a9ed7"
 dependencies = [
  "bincode",
  "serde_core",
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
  "solana-program-error",
  "solana-program-memory",
 ]
@@ -3623,7 +3628,7 @@ version = "2.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1acd7ff34cf7f09e238921b5aa64d9e517b2e92642c153a5dc15d99c8e25af3d"
 dependencies = [
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
  "solana-program-error",
 ]
 
@@ -3633,14 +3638,14 @@ version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a2ecac8e1b7f74c2baa9e774c42817e3e75b20787134b76cc4d45e8a604488f5"
 dependencies = [
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
 ]
 
 [[package]]
 name = "solana-address"
-version = "2.7.0"
+version = "2.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "01332a01c0a3098404d55a724c8d9a92aed4a50fe40a7dd0c7a51e29274c14de"
+checksum = "ea4126c5e3b30cec8e2f8155842a8f031dda8df986437f1ebb0c781715b132d3"
 dependencies = [
  "borsh",
  "bytemuck",
@@ -3674,7 +3679,7 @@ dependencies = [
  "solana-clock 3.2.1",
  "solana-instruction 3.5.1",
  "solana-instruction-error 2.5.0",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-sdk-ids",
  "solana-slot-hashes 3.2.0",
 ]
@@ -3787,14 +3792,14 @@ checksum = "bcb78ed7a639359ebc07d0a765d33e9b61e81dbc6790399e1ef68e2869305890"
 dependencies = [
  "bincode",
  "qualifier_attr",
- "solana-account",
+ "solana-account 4.7.0",
  "solana-bincode",
  "solana-clock 3.2.1",
  "solana-instruction 3.5.1",
  "solana-loader-v3-interface 7.0.0",
  "solana-packet",
  "solana-program-runtime",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-sbpf",
  "solana-sdk-ids",
  "solana-svm-feature-set",
@@ -3817,7 +3822,7 @@ dependencies = [
  "solana-compute-budget-program",
  "solana-hash",
  "solana-program-runtime",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-sdk-ids",
  "solana-system-program",
  "solana-vote-program",
@@ -3833,7 +3838,7 @@ checksum = "fb5e6761778ff426e7310795c63f42679199f1dc0ee34a616b63cdd481c5b31c"
 dependencies = [
  "agave-feature-set",
  "ahash",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-sdk-ids",
 ]
 
@@ -3883,10 +3888,10 @@ dependencies = [
  "solana-compute-budget",
  "solana-compute-budget-interface",
  "solana-instruction 3.5.1",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-sdk-ids",
  "solana-svm-transaction",
- "solana-transaction-error",
+ "solana-transaction-error 3.4.0",
 ]
 
 [[package]]
@@ -3919,8 +3924,8 @@ dependencies = [
  "solana-define-syscall 4.0.1",
  "solana-instruction 3.5.1",
  "solana-program-error",
- "solana-pubkey 4.3.0",
- "solana-stable-layout",
+ "solana-pubkey 4.4.0",
+ "solana-stable-layout 3.0.1",
 ]
 
 [[package]]
@@ -4019,7 +4024,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1ee8beac9bff4db9225e57d532d169b0be5e447f1e6601a2f50f27a01bf5518f"
 dependencies = [
  "siphasher",
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
  "solana-hash",
 ]
 
@@ -4046,7 +4051,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "027e6d0b9e7daac5b2ac7c3f9ca1b727861121d9ef05084cf435ff736051e7c2"
 dependencies = [
  "solana-define-syscall 5.4.0",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
 ]
 
 [[package]]
@@ -4060,7 +4065,7 @@ dependencies = [
  "solana-hash",
  "solana-instruction 3.5.1",
  "solana-nonce",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-sdk-ids",
  "solana-system-interface 3.3.0",
  "thiserror 2.0.21",
@@ -4073,7 +4078,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "75ca9b5cbb6f500f7fd73db5bd95640f71a83f04d6121a0e59a43b202dca2731"
 dependencies = [
  "solana-program-error",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-sdk-ids",
 ]
 
@@ -4086,11 +4091,11 @@ dependencies = [
  "bincode",
  "serde",
  "serde_derive",
- "solana-account",
+ "solana-account 4.7.0",
  "solana-account-info",
  "solana-instruction 3.5.1",
  "solana-program-error",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-rent 4.4.0",
  "solana-sdk-ids",
  "solana-system-interface 3.3.0",
@@ -4134,7 +4139,7 @@ version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ef3bc859fc036ed490146793557386cbfae614ebba4adc704c37d94350824ed4"
 dependencies = [
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
  "solana-define-syscall 5.4.0",
  "solana-program-error",
 ]
@@ -4198,7 +4203,7 @@ dependencies = [
  "serde",
  "serde_derive",
  "solana-define-syscall 5.4.0",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "wincode",
 ]
 
@@ -4209,8 +4214,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e8e7db78c122d02189619490b1fef04a2a042c389662920617c0e6381fdf8fdd"
 dependencies = [
  "num-traits",
- "serde",
- "serde_derive",
  "solana-program-error",
 ]
 
@@ -4220,6 +4223,9 @@ version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "eeeac4481edb1cbb17aa417bc0945687ac959e3ca26f4541f0ee085a1831b5a1"
 dependencies = [
+ "num-traits",
+ "serde",
+ "serde_derive",
  "solana-program-error",
 ]
 
@@ -4230,7 +4236,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6ab7a27d0c4214b9f7389c3dd00b68c93093a67f1dcc5b7893aebe299bbcbb47"
 dependencies = [
  "solana-account-view",
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
  "solana-define-syscall 5.4.0",
  "solana-program-error",
 ]
@@ -4248,7 +4254,7 @@ dependencies = [
  "solana-program-error",
  "solana-sanitize",
  "solana-sdk-ids",
- "solana-serialize-utils",
+ "solana-serialize-utils 3.1.2",
  "solana-sysvar-id",
 ]
 
@@ -4265,7 +4271,24 @@ dependencies = [
  "solana-program-error",
  "solana-sanitize",
  "solana-sdk-ids",
- "solana-serialize-utils",
+ "solana-serialize-utils 3.1.2",
+ "solana-sysvar-id",
+]
+
+[[package]]
+name = "solana-instructions-sysvar"
+version = "5.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6b74c3b078450525dcb84536c51299d5b0dc052f33699b07276d6870bd1ebed6"
+dependencies = [
+ "bitflags",
+ "solana-account-info",
+ "solana-instruction 4.0.0",
+ "solana-instruction-error 3.1.0",
+ "solana-program-error",
+ "solana-sanitize",
+ "solana-sdk-ids",
+ "solana-serialize-utils 4.0.0",
  "solana-sysvar-id",
 ]
 
@@ -4279,7 +4302,7 @@ dependencies = [
  "solana-define-syscall 3.0.0",
  "solana-instruction 3.5.1",
  "solana-program-entrypoint",
- "solana-stable-layout",
+ "solana-stable-layout 3.0.1",
  "solana-sysvar 3.1.1",
 ]
 
@@ -4301,16 +4324,32 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "263d614c12aa267a3278703175fd6440552ca61bc960b5a02a4482720c53438b"
 dependencies = [
  "ed25519-dalek",
- "ed25519-dalek-bip32",
  "five8",
  "five8_core",
  "rand 0.9.5",
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
+ "solana-seed-phrase",
+ "solana-signature",
+ "solana-signer 3.0.1",
+]
+
+[[package]]
+name = "solana-keypair"
+version = "4.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "240dc6ce700f5b34df364ed433208079617f7f68cbfc005bf487d1c78ce4c970"
+dependencies = [
+ "five8",
+ "five8_core",
+ "rand 0.9.5",
+ "solana-address 2.8.0",
  "solana-derivation-path",
+ "solana-ed25519",
  "solana-seed-derivable",
  "solana-seed-phrase",
  "solana-signature",
- "solana-signer",
+ "solana-signer 4.0.0",
+ "zeroize",
 ]
 
 [[package]]
@@ -4338,7 +4377,7 @@ dependencies = [
  "serde_bytes",
  "serde_derive",
  "solana-instruction 3.5.1",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-sdk-ids",
  "solana-system-interface 3.3.0",
 ]
@@ -4353,7 +4392,7 @@ dependencies = [
  "serde_bytes",
  "serde_derive",
  "solana-instruction 3.5.1",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-sdk-ids",
 ]
 
@@ -4364,7 +4403,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "46255f7494fa739cb0c65ad43aaa12f49d1ed884d8632f0437b9c91ce48a936a"
 dependencies = [
  "solana-instruction 3.5.1",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-sdk-ids",
  "solana-system-interface 3.3.0",
  "wincode",
@@ -4388,15 +4427,32 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ef4b58f6d685adebefc945f28cf051cf3c11e295233e6dd3adfc0a71c3c6fb76"
 dependencies = [
  "blake3",
- "serde",
- "serde_derive",
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
  "solana-hash",
  "solana-instruction 3.5.1",
  "solana-sanitize",
  "solana-sdk-ids",
  "solana-short-vec",
- "solana-transaction-error",
+ "solana-transaction-error 3.4.0",
+ "wincode",
+]
+
+[[package]]
+name = "solana-message"
+version = "5.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "904166464d72cad48c4767e0317463a1662a54f9a113071554b083dc2ae12ebe"
+dependencies = [
+ "blake3",
+ "serde",
+ "serde_derive",
+ "solana-address 2.8.0",
+ "solana-hash",
+ "solana-instruction 4.0.0",
+ "solana-sanitize",
+ "solana-sdk-ids",
+ "solana-short-vec",
+ "solana-transaction-error 4.1.0",
  "wincode",
 ]
 
@@ -4425,7 +4481,7 @@ dependencies = [
  "serde_derive",
  "solana-fee-calculator",
  "solana-hash",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-sha256-hasher",
  "wincode",
 ]
@@ -4436,7 +4492,7 @@ version = "4.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "337cf70e23d7e33d61e5020106ae9894fe10434b3de943e8bc57eb5d7207c1bf"
 dependencies = [
- "solana-account",
+ "solana-account 4.7.0",
  "solana-hash",
  "solana-nonce",
  "solana-sdk-ids",
@@ -4454,18 +4510,18 @@ dependencies = [
 
 [[package]]
 name = "solana-offchain-message"
-version = "3.0.1"
+version = "4.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cb8ab5c5d46f9e080176ac2987fd81c9923def4d24c1430d82ea67095a8df131"
+checksum = "ff9e8aaf662404414332cb98c1aaf1d946994a3a0275a2d3c7ee63b23ec7fda9"
 dependencies = [
  "num_enum",
  "solana-hash",
  "solana-packet",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-sanitize",
  "solana-sha256-hasher",
  "solana-signature",
- "solana-signer",
+ "solana-signer 4.0.0",
 ]
 
 [[package]]
@@ -4475,7 +4531,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0d52aa155d0a8f35de2ded492c1711dfc74795b12de45f199834ccc20da3177b"
 dependencies = [
  "bitflags",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
 ]
 
 [[package]]
@@ -4503,26 +4559,26 @@ dependencies = [
 
 [[package]]
 name = "solana-presigner"
-version = "3.0.0"
+version = "4.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0f704eaf825be3180832445b9e4983b875340696e8e7239bf2d535b0f86c14a2"
+checksum = "4a39585971b5c3f9aded0de890d8d87065b2dcb4311535f93921e4333c9a695f"
 dependencies = [
- "solana-pubkey 3.0.0",
+ "solana-pubkey 4.4.0",
  "solana-signature",
- "solana-signer",
+ "solana-signer 4.0.0",
 ]
 
 [[package]]
 name = "solana-program"
-version = "4.1.0"
+version = "5.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4c9f2e1b36b5f1c407cff098a383a45890268e848481af32540064986e7397a6"
+checksum = "1635a5ce6e8ec7703180a36a6c1ca701bd9cd003a37f2b2ea27a05a2b21d45f1"
 dependencies = [
  "solana-account-info",
  "solana-big-mod-exp",
  "solana-blake3-hasher",
  "solana-borsh",
- "solana-clock 3.2.1",
+ "solana-clock 4.0.0",
  "solana-cpi",
  "solana-define-syscall 5.4.0",
  "solana-epoch-rewards",
@@ -4531,9 +4587,9 @@ dependencies = [
  "solana-example-mocks",
  "solana-fee-calculator",
  "solana-hash",
- "solana-instruction 3.5.1",
- "solana-instruction-error 2.5.0",
- "solana-instructions-sysvar 4.0.0",
+ "solana-instruction 4.0.0",
+ "solana-instruction-error 3.1.0",
+ "solana-instructions-sysvar 5.0.0",
  "solana-keccak-hasher",
  "solana-last-restart-slot",
  "solana-msg",
@@ -4543,18 +4599,18 @@ dependencies = [
  "solana-program-memory",
  "solana-program-option",
  "solana-program-pack",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-rent 4.4.0",
  "solana-sdk-ids",
  "solana-secp256k1-recover",
  "solana-serde-varint",
- "solana-serialize-utils",
+ "solana-serialize-utils 4.0.0",
  "solana-sha256-hasher",
  "solana-short-vec",
- "solana-slot-hashes 3.2.0",
+ "solana-slot-hashes 4.0.0",
  "solana-slot-history",
- "solana-stable-layout",
- "solana-sysvar 4.2.0",
+ "solana-stable-layout 4.0.0",
+ "solana-sysvar 5.0.0",
  "solana-sysvar-id",
 ]
 
@@ -4567,7 +4623,7 @@ dependencies = [
  "solana-account-info",
  "solana-define-syscall 4.0.1",
  "solana-program-error",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
 ]
 
 [[package]]
@@ -4618,7 +4674,7 @@ dependencies = [
  "log",
  "rand 0.9.5",
  "serde",
- "solana-account",
+ "solana-account 4.7.0",
  "solana-account-info",
  "solana-clock 3.2.1",
  "solana-epoch-rewards",
@@ -4629,12 +4685,12 @@ dependencies = [
  "solana-last-restart-slot",
  "solana-loader-v3-interface 7.0.0",
  "solana-program-entrypoint",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-rent 4.4.0",
  "solana-sbpf",
  "solana-sdk-ids",
  "solana-slot-hashes 3.2.0",
- "solana-stable-layout",
+ "solana-stable-layout 3.0.1",
  "solana-stake-history 1.1.0",
  "solana-svm-callback",
  "solana-svm-feature-set",
@@ -4662,12 +4718,12 @@ dependencies = [
 
 [[package]]
 name = "solana-pubkey"
-version = "4.3.0"
+version = "4.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "10f71b7a414de2ced1071f015834e9be581592d013432adbd06d02e4af11eba9"
+checksum = "e2b8ba5d677d77a76d557b59ce7ecf9a8578743089cb25c73990752c5f005885"
 dependencies = [
  "rand 0.9.5",
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
 ]
 
 [[package]]
@@ -4709,15 +4765,15 @@ dependencies = [
  "solana-compute-budget",
  "solana-compute-budget-instruction",
  "solana-hash",
- "solana-message",
+ "solana-message 4.6.0",
  "solana-program-entrypoint",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-sdk-ids",
  "solana-signature",
  "solana-svm-transaction",
- "solana-transaction",
+ "solana-transaction 4.3.0",
  "solana-transaction-context",
- "solana-transaction-error",
+ "solana-transaction-error 3.4.0",
  "wincode",
 ]
 
@@ -4746,25 +4802,25 @@ dependencies = [
 
 [[package]]
 name = "solana-sdk"
-version = "4.1.0"
+version = "5.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2811d87cfebb200ccd16ed706faed78fa7fd4ac99694efb0074f196211241937"
+checksum = "ba3f4bf3b49b59d61e19f1ebaed3519790065cbd8e740005dd75dc7a5ae51a6c"
 dependencies = [
  "bincode",
  "bs58",
  "serde",
- "solana-account",
+ "solana-account 5.4.0",
  "solana-epoch-info",
  "solana-epoch-rewards-hasher",
  "solana-fee-structure",
  "solana-inflation",
- "solana-keypair",
- "solana-message",
+ "solana-keypair 4.0.0",
+ "solana-message 5.0.0",
  "solana-offchain-message",
  "solana-presigner",
  "solana-program",
  "solana-program-memory",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-sanitize",
  "solana-sdk-ids",
  "solana-sdk-macro",
@@ -4775,10 +4831,10 @@ dependencies = [
  "solana-short-vec",
  "solana-shred-version",
  "solana-signature",
- "solana-signer",
+ "solana-signer 4.0.0",
  "solana-time-utils",
- "solana-transaction",
- "solana-transaction-error",
+ "solana-transaction 5.0.0",
+ "solana-transaction-error 4.1.0",
  "thiserror 2.0.21",
 ]
 
@@ -4788,7 +4844,7 @@ version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "def234c1956ff616d46c9dd953f251fa7096ddbaa6d52b165218de97882b7280"
 dependencies = [
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
 ]
 
 [[package]]
@@ -4859,7 +4915,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "761357b0853c9623bf12c1d2314b3d6160a85b087b84c45224fb85766d22616b"
 dependencies = [
  "solana-instruction-error 2.5.0",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
+ "solana-sanitize",
+]
+
+[[package]]
+name = "solana-serialize-utils"
+version = "4.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "46f844dab1b29cc8c1a3413b96bf0ef9fba44f47be53ec498ce01507ab4b5520"
+dependencies = [
+ "solana-instruction-error 3.1.0",
+ "solana-pubkey 4.4.0",
  "solana-sanitize",
 ]
 
@@ -4928,9 +4995,20 @@ version = "3.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "520bd6021163ee517f4bdc7ae03ded904f97e11320001ba0b3355f45eb14f558"
 dependencies = [
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-signature",
- "solana-transaction-error",
+ "solana-transaction-error 3.4.0",
+]
+
+[[package]]
+name = "solana-signer"
+version = "4.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a11c290ae825ea4cd26553873ba220f965c8894c5a4ace5f41ce7106fa6801bc"
+dependencies = [
+ "solana-pubkey 4.4.0",
+ "solana-signature",
+ "solana-transaction-error 4.1.0",
 ]
 
 [[package]]
@@ -4954,6 +5032,8 @@ version = "4.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e3da667c6de47dd04fa03cd3a29f2ce046627407f0de0dc56c5d78ed1ba23785"
 dependencies = [
+ "serde",
+ "serde_derive",
  "solana-get-sysvar",
  "solana-hash",
  "solana-sdk-ids",
@@ -4982,7 +5062,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c9f6a291ba063a37780af29e7db14bdd3dc447584d8ba5b3fc4b88e2bbc982fa"
 dependencies = [
  "solana-instruction 3.5.1",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
+]
+
+[[package]]
+name = "solana-stable-layout"
+version = "4.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "31bb3fe4ad6c73690848997e71d3f59b7a9dccafaae63fc129936223e5cba682"
+dependencies = [
+ "solana-instruction 4.0.0",
+ "solana-pubkey 4.4.0",
 ]
 
 [[package]]
@@ -5037,10 +5127,10 @@ version = "4.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "73c7516287cbd47f2990f82cf5d5afd3fc7cf3c56a1397d1397d238ce6042415"
 dependencies = [
- "solana-account",
+ "solana-account 4.7.0",
  "solana-clock 3.2.1",
  "solana-precompile-error",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
 ]
 
 [[package]]
@@ -5072,7 +5162,7 @@ checksum = "ac391bfdb859591b46242cfda0ed278006735373394f6955fe9b014db4f1deb3"
 dependencies = [
  "eager",
  "enum-iterator",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
 ]
 
 [[package]]
@@ -5082,11 +5172,11 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0afde938e0d3f06e87853e6e189396d67256e3b600675d867a47d066f8cebadb"
 dependencies = [
  "solana-hash",
- "solana-message",
- "solana-pubkey 4.3.0",
+ "solana-message 4.6.0",
+ "solana-pubkey 4.4.0",
  "solana-sdk-ids",
  "solana-signature",
- "solana-transaction",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -5107,7 +5197,7 @@ dependencies = [
  "bincode",
  "libsecp256k1",
  "num-traits",
- "solana-account",
+ "solana-account 4.7.0",
  "solana-account-info",
  "solana-big-mod-exp",
  "solana-blake3-hasher",
@@ -5124,13 +5214,13 @@ dependencies = [
  "solana-poseidon",
  "solana-program-entrypoint",
  "solana-program-runtime",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-sbpf",
  "solana-sdk-ids",
  "solana-secp256k1-recover",
  "solana-sha256-hasher",
  "solana-sha512-hasher",
- "solana-stable-layout",
+ "solana-stable-layout 3.0.1",
  "solana-stake-history 1.1.0",
  "solana-svm-feature-set",
  "solana-svm-log-collector",
@@ -5165,7 +5255,7 @@ dependencies = [
  "num-traits",
  "serde",
  "serde_derive",
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
  "solana-instruction 3.5.1",
  "solana-msg",
  "solana-program-error",
@@ -5180,7 +5270,7 @@ checksum = "5c93fc4ebe7aa9ec71ebea68c8cad95cff8ef332e8353a35a536a9e2e3774c93"
 dependencies = [
  "bincode",
  "log",
- "solana-account",
+ "solana-account 4.7.0",
  "solana-bincode",
  "solana-fee-calculator",
  "solana-instruction 3.5.1",
@@ -5188,7 +5278,7 @@ dependencies = [
  "solana-nonce-account",
  "solana-packet",
  "solana-program-runtime",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-sdk-ids",
  "solana-svm-log-collector",
  "solana-system-interface 3.3.0",
@@ -5219,7 +5309,7 @@ dependencies = [
  "solana-program-entrypoint",
  "solana-program-error",
  "solana-program-memory",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-rent 3.1.0",
  "solana-sdk-ids",
  "solana-sdk-macro",
@@ -5236,8 +5326,6 @@ checksum = "0214d668b0aab7a64b49e43b7947307985fca4e03d3ef880cd8ee43f52f13a34"
 dependencies = [
  "base64 0.22.1",
  "bincode",
- "bytemuck",
- "bytemuck_derive",
  "lazy_static",
  "serde",
  "serde_derive",
@@ -5254,7 +5342,7 @@ dependencies = [
  "solana-program-entrypoint",
  "solana-program-error",
  "solana-program-memory",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-rent 4.4.0",
  "solana-sdk-ids",
  "solana-sdk-macro",
@@ -5272,6 +5360,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bcfc1dead2b328974e09500feb2e413fc2be82bb3ffebc87132804cdce87d31b"
 dependencies = [
  "base64 0.22.1",
+ "bytemuck",
+ "bytemuck_derive",
  "lazy_static",
  "solana-account-info",
  "solana-clock 4.0.0",
@@ -5287,7 +5377,7 @@ dependencies = [
  "solana-program-entrypoint",
  "solana-program-error",
  "solana-program-memory",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-rent 4.4.0",
  "solana-sdk-ids",
  "solana-sdk-macro",
@@ -5303,7 +5393,7 @@ version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "17358d1e9a13e5b9c2264d301102126cf11a47fd394cdf3dec174fe7bc96e1de"
 dependencies = [
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
  "solana-sdk-ids",
 ]
 
@@ -5319,19 +5409,39 @@ version = "4.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "444a979f617ef7ed4e01aa228800df52d0af55f533e1840e8d48d468e607885f"
 dependencies = [
- "serde",
- "serde_derive",
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
  "solana-hash",
  "solana-instruction 3.5.1",
  "solana-instruction-error 2.5.0",
- "solana-message",
+ "solana-message 4.6.0",
  "solana-sanitize",
  "solana-sdk-ids",
  "solana-short-vec",
  "solana-signature",
- "solana-signer",
- "solana-transaction-error",
+ "solana-signer 3.0.1",
+ "solana-transaction-error 3.4.0",
+ "wincode",
+]
+
+[[package]]
+name = "solana-transaction"
+version = "5.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "29242fe2ba04e84aa298c431f5aa687e89e42d27e85aea4a5c39c467f0f47799"
+dependencies = [
+ "serde",
+ "serde_derive",
+ "solana-address 2.8.0",
+ "solana-hash",
+ "solana-instruction 4.0.0",
+ "solana-instruction-error 3.1.0",
+ "solana-message 5.0.0",
+ "solana-sanitize",
+ "solana-sdk-ids",
+ "solana-short-vec",
+ "solana-signature",
+ "solana-signer 4.0.0",
+ "solana-transaction-error 4.1.0",
  "wincode",
 ]
 
@@ -5343,10 +5453,10 @@ checksum = "90ba8f4584068bd24a2ccb2a41a737f7e5c8ee752dc8dee2a7b1d0ee3e34d55b"
 dependencies = [
  "bincode",
  "serde",
- "solana-account",
+ "solana-account 4.7.0",
  "solana-instruction 3.5.1",
  "solana-instructions-sysvar 4.0.0",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-rent 4.4.0",
  "solana-sbpf",
  "solana-sdk-ids",
@@ -5359,9 +5469,19 @@ version = "3.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8a37cf28c58b03878d38c38411f0414d3a99a9e3b7e5ebb0f83f3317b2796d18"
 dependencies = [
+ "solana-instruction-error 2.5.0",
+ "solana-sanitize",
+]
+
+[[package]]
+name = "solana-transaction-error"
+version = "4.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c60ac567002dcffafed3230769fa41bc57bd8aaa9d61f81a5eb7f83b0f25d94c"
+dependencies = [
  "serde",
  "serde_derive",
- "solana-instruction-error 2.5.0",
+ "solana-instruction-error 3.1.0",
  "solana-sanitize",
 ]
 
@@ -5382,11 +5502,11 @@ dependencies = [
  "solana-hash",
  "solana-instruction 3.5.1",
  "solana-instruction-error 2.5.0",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-rent 4.4.0",
  "solana-sdk-ids",
  "solana-serde-varint",
- "solana-serialize-utils",
+ "solana-serialize-utils 3.1.2",
  "solana-short-vec",
  "solana-system-interface 3.3.0",
  "solana-wincode-varint",
@@ -5402,7 +5522,7 @@ dependencies = [
  "agave-feature-set",
  "bincode",
  "log",
- "solana-account",
+ "solana-account 4.7.0",
  "solana-bincode",
  "solana-bls-signatures",
  "solana-clock 3.2.1",
@@ -5411,7 +5531,7 @@ dependencies = [
  "solana-instruction 3.5.1",
  "solana-packet",
  "solana-program-runtime",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-rent 4.4.0",
  "solana-sdk-ids",
  "solana-slot-hashes 3.2.0",
@@ -5450,7 +5570,7 @@ dependencies = [
  "bytemuck_derive",
  "num-derive 0.4.2",
  "num-traits",
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
  "solana-instruction 3.5.1",
  "solana-sdk-ids",
  "solana-zk-sdk-pod",
@@ -5491,12 +5611,12 @@ dependencies = [
  "serde_json",
  "sha2 0.10.9",
  "sha3",
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
  "solana-derivation-path",
  "solana-seed-derivable",
  "solana-seed-phrase",
  "solana-signature",
- "solana-signer",
+ "solana-signer 3.0.1",
  "solana-zk-elgamal-proof-interface",
  "solana-zk-sdk-pod",
  "subtle",
@@ -5605,7 +5725,7 @@ dependencies = [
  "num-traits",
  "num_enum",
  "solana-account-info",
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
  "solana-instruction 3.5.1",
  "solana-nullable",
  "solana-program-error",
@@ -5630,7 +5750,7 @@ checksum = "0c1a845ec724e807643a04f1d43439ee3571dd913848112ac76aa90b850eaf7c"
 dependencies = [
  "bytemuck",
  "solana-account-info",
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
  "solana-curve25519",
  "solana-instruction 3.5.1",
  "solana-instructions-sysvar 3.0.1",
@@ -5652,7 +5772,7 @@ dependencies = [
  "num-derive 0.4.2",
  "num-traits",
  "num_enum",
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
  "solana-instruction 3.5.1",
  "solana-nullable",
  "solana-program-error",
@@ -5691,7 +5811,7 @@ dependencies = [
  "num-derive 0.4.2",
  "num-traits",
  "num_enum",
- "solana-address 2.7.0",
+ "solana-address 2.8.0",
  "solana-borsh",
  "solana-instruction 3.5.1",
  "solana-nullable",
@@ -5852,7 +5972,7 @@ dependencies = [
  "solana-msg",
  "solana-program-entrypoint",
  "solana-program-error",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-system-interface 3.3.0",
  "solana-sysvar 5.0.0",
  "spl-associated-token-account-interface",
@@ -5906,7 +6026,7 @@ dependencies = [
  "solana-msg",
  "solana-program-entrypoint",
  "solana-program-error",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-system-interface 3.3.0",
  "solana-sysvar 5.0.0",
  "spl-token-2022-interface",
@@ -5931,7 +6051,7 @@ dependencies = [
  "solana-msg",
  "solana-program-entrypoint",
  "solana-program-error",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-system-interface 3.3.0",
  "solana-sysvar 5.0.0",
  "spl-token-2022-interface",
@@ -5956,7 +6076,7 @@ dependencies = [
  "solana-msg",
  "solana-program-entrypoint",
  "solana-program-error",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-system-interface 3.3.0",
  "solana-sysvar 5.0.0",
  "spl-token-2022-interface",
@@ -5990,7 +6110,7 @@ dependencies = [
  "solana-msg",
  "solana-program-entrypoint",
  "solana-program-error",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-system-interface 3.3.0",
  "solana-sysvar 5.0.0",
  "spl-token-2022-interface",
@@ -6090,10 +6210,10 @@ version = "0.1.0"
 dependencies = [
  "anchor-lang",
  "litesvm",
- "solana-keypair",
- "solana-message",
- "solana-signer",
- "solana-transaction",
+ "solana-keypair 3.1.2",
+ "solana-message 4.6.0",
+ "solana-signer 3.0.1",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -6103,14 +6223,14 @@ dependencies = [
  "litesvm",
  "pinocchio",
  "pinocchio-system",
- "solana-instruction 3.5.1",
+ "solana-instruction 4.0.0",
  "solana-instruction-error 2.5.0",
- "solana-keypair",
+ "solana-keypair 3.1.2",
  "solana-native-token",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-system-interface 3.3.0",
- "solana-transaction",
- "solana-transaction-error",
+ "solana-transaction 4.3.0",
+ "solana-transaction-error 3.4.0",
 ]
 
 [[package]]
@@ -6121,14 +6241,14 @@ dependencies = [
  "litesvm",
  "solana-account-info",
  "solana-cpi",
- "solana-instruction 3.5.1",
- "solana-keypair",
+ "solana-instruction 4.0.0",
+ "solana-keypair 3.1.2",
  "solana-native-token",
  "solana-program-entrypoint",
  "solana-program-error",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-system-interface 3.3.0",
- "solana-transaction",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -6149,12 +6269,12 @@ dependencies = [
  "borsh",
  "solana-account-info",
  "solana-cpi",
- "solana-instruction 3.5.1",
+ "solana-instruction 4.0.0",
  "solana-msg",
  "solana-program-entrypoint",
  "solana-program-error",
  "solana-program-pack",
- "solana-pubkey 4.3.0",
+ "solana-pubkey 4.4.0",
  "solana-system-interface 3.3.0",
  "solana-sysvar 5.0.0",
  "spl-associated-token-account-interface",

@@ -2,7 +2,7 @@
 mod tests {
 
     use litesvm::LiteSVM;
-    use solana_instruction::error::InstructionError;
+    use solana_instruction_error::InstructionError;
     use solana_keypair::{Keypair, Signer};
     use solana_native_token::LAMPORTS_PER_SOL;
     use solana_pubkey::Pubkey;
