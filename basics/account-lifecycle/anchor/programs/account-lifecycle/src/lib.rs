@@ -11,7 +11,7 @@ pub mod account_lifecycle {
         Ok(())
     }
 
-    pub fn update_message(ctx: Context<UpdateMessage>, message: String) -> Result<()> {
+    pub fn realloc(ctx: Context<Realloc>, message: String) -> Result<()> {
         ctx.accounts.profile.message = message;
         Ok(())
     }
@@ -40,7 +40,7 @@ pub struct Create<'info> {
 
 #[derive(Accounts)]
 #[instruction(message: String)]
-pub struct UpdateMessage<'info> {
+pub struct Realloc<'info> {
     #[account(mut)]
     pub user: Signer<'info>,
     #[account(

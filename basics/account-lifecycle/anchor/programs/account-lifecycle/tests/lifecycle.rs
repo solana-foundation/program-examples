@@ -37,11 +37,11 @@ fn setup() -> (LiteSVM, Keypair, Pubkey) {
     (svm, user, profile)
 }
 
-fn update(user: Pubkey, profile: Pubkey, message: &str) -> Instruction {
+fn realloc(user: Pubkey, profile: Pubkey, message: &str) -> Instruction {
     Instruction::new_with_bytes(
         account_lifecycle::id(),
-        &instruction::UpdateMessage { message: message.into() }.data(),
-        accounts::UpdateMessage { user, profile, system_program: system_program::ID }.to_account_metas(None),
+        &instruction::Realloc { message: message.into() }.data(),
+        accounts::Realloc { user, profile, system_program: system_program::ID }.to_account_metas(None),
     )
 }
 
@@ -73,7 +73,7 @@ fn create_grow_shrink_and_close() {
     assert_profile(&svm, key, profile, "hello");
     for message in ["hello 🌍", "hi", "ok", ""] {
         let total = svm.get_balance(&key).unwrap() + svm.get_balance(&profile).unwrap();
-        let fee = send(&mut svm, &user, update(key, profile, message)).unwrap();
+        let fee = send(&mut svm, &user, realloc(key, profile, message)).unwrap();
         assert_profile(&svm, key, profile, message);
         assert_eq!(svm.get_balance(&key).unwrap() + svm.get_balance(&profile).unwrap(), total - fee);
     }
@@ -89,7 +89,7 @@ fn another_user_cannot_resize_or_close_the_profile() {
     let (mut svm, user, profile) = setup();
     let other = Keypair::new();
     svm.airdrop(&other.pubkey(), 1_000_000_000).unwrap();
-    for ix in [update(other.pubkey(), profile, "x"), close(other.pubkey(), profile)] {
+    for ix in [realloc(other.pubkey(), profile, "x"), close(other.pubkey(), profile)] {
         let logs = send(&mut svm, &other, ix).unwrap_err();
         assert!(
             logs.iter().any(|line| line.contains("ConstraintSeeds") || line.contains("ConstraintHasOne")),
