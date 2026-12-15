@@ -23,17 +23,9 @@ tokens/nft-operations/anchor/programs/mint-nft
 tokens/pda-mint-authority/anchor/programs/token-minter
 tokens/token-2022/basics/anchor/programs/basics
 tokens/token-2022/cpi-guard/anchor/programs/cpi-guard
-tokens/token-2022/default-account-state/anchor/programs/default-account-state
-tokens/token-2022/group/anchor/programs/group
-tokens/token-2022/immutable-owner/anchor/programs/immutable-owner
-tokens/token-2022/interest-bearing/anchor/programs/interest-bearing
-tokens/token-2022/memo-transfer/anchor/programs/memo-transfer
-tokens/token-2022/metadata/anchor/programs/metadata
-tokens/token-2022/mint-close-authority/anchor/programs/mint-close-authority
+# The Anchor extensions project builds and tests in its own Cargo workspace.
+tokens/token-2022/extensions/anchor/programs/token-extensions
 tokens/token-2022/nft-meta-data-pointer/anchor/programs/extension_nft
-tokens/token-2022/non-transferable/anchor/programs/non-transferable
-tokens/token-2022/permanent-delegate/anchor/programs/permanent-delegate
-tokens/token-2022/transfer-fee/anchor/programs/transfer-fee
 tokens/token-2022/transfer-hook/account-data-as-seed/anchor/programs/transfer-hook
 tokens/token-2022/transfer-hook/allow-block-list-token/anchor/programs/abl-token
 tokens/token-2022/transfer-hook/counter/anchor/programs/transfer-hook

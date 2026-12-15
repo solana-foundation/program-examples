@@ -192,37 +192,37 @@ Enable CPI guard to prevents certain token action from occurring within CPI (Cro
 
 Create new token accounts that are frozen by default.
 
-[anchor](./tokens/token-2022/default-account-state/anchor) [native](./tokens/token-2022/default-account-state/native) [pinocchio](./tokens/token-2022/extensions/pinocchio/program/src/instructions/default_account_state.rs)
+[anchor](./tokens/token-2022/extensions/anchor#default-account-state) [native](./tokens/token-2022/default-account-state/native) [pinocchio](./tokens/token-2022/extensions/pinocchio/program/src/instructions/default_account_state.rs)
 
 ### Grouping tokens
 
 Create tokens that belong to larger groups of tokens using the Group Pointer extension.
 
-[anchor](./tokens/token-2022/group/anchor)
+[anchor](./tokens/token-2022/extensions/anchor#group)
 
 ### Creating token accounts whose owner cannot be changed
 
 Create tokens whose owning program cannot be changed.
 
-[anchor](./tokens/token-2022/immutable-owner/anchor) [pinocchio](./tokens/token-2022/extensions/pinocchio/program/src/instructions/immutable_owner.rs)
+[anchor](./tokens/token-2022/extensions/anchor#immutable-owner) [pinocchio](./tokens/token-2022/extensions/pinocchio/program/src/instructions/immutable_owner.rs)
 
 ### Interest bearing tokens
 
 Create tokens that show an 'interest' calculation.
 
-[anchor](./tokens/token-2022/interest-bearing/anchor) [pinocchio](./tokens/token-2022/extensions/pinocchio/program/src/instructions/interest_bearing.rs)
+[anchor](./tokens/token-2022/extensions/anchor#interest-bearing) [pinocchio](./tokens/token-2022/extensions/pinocchio/program/src/instructions/interest_bearing.rs)
 
 ### Requiring transactions to include descriptive memos
 
 Create tokens where transfers must have a memo describing the transaction attached.
 
-[anchor](./tokens/token-2022/memo-transfer/anchor) [pinocchio](./tokens/token-2022/extensions/pinocchio/program/src/instructions/memo_transfer.rs)
+[anchor](./tokens/token-2022/extensions/anchor#memo-transfer) [pinocchio](./tokens/token-2022/extensions/pinocchio/program/src/instructions/memo_transfer.rs)
 
 ### Adding on-chain metadata to the token mint
 
 Create tokens that store their onchain metadata inside the token mint, without needing to use or pay for additional programs.
 
-[anchor](./tokens/token-2022/metadata/anchor)
+[anchor](./tokens/token-2022/extensions/anchor#metadata)
 
 ### Storing NFT metadata using the metadata pointer extension
 
@@ -234,7 +234,7 @@ Create an NFT using the Token Extensions metadata pointer, storing onchain metad
 
 Allow a designated account to close a Mint.
 
-[anchor](./tokens/token-2022/mint-close-authority/anchor) [native](./tokens/token-2022/mint-close-authority/native) [pinocchio](./tokens/token-2022/extensions/pinocchio/program/src/instructions/mint_close_authority.rs)
+[anchor](./tokens/token-2022/extensions/anchor#mint-close-authority) [native](./tokens/token-2022/mint-close-authority/native) [pinocchio](./tokens/token-2022/extensions/pinocchio/program/src/instructions/mint_close_authority.rs)
 
 ### Using multiple token extensions
 
@@ -246,19 +246,19 @@ Use multiple Token Extensions at once.
 
 Create tokens that cannot be transferred.
 
-[anchor](./tokens/token-2022/non-transferable/anchor) [native](./tokens/token-2022/non-transferable/native) [pinocchio](./tokens/token-2022/extensions/pinocchio/program/src/instructions/non_transferable.rs)
+[anchor](./tokens/token-2022/extensions/anchor#non-transferable) [native](./tokens/token-2022/non-transferable/native) [pinocchio](./tokens/token-2022/extensions/pinocchio/program/src/instructions/non_transferable.rs)
 
 ### Permanent Delegate - Create tokens permanently under the control of a particular account
 
 Create tokens that remain under the control of an account, even when transferred elsewhere.
 
-[anchor](./tokens/token-2022/permanent-delegate/anchor) [pinocchio](./tokens/token-2022/extensions/pinocchio/program/src/instructions/permanent_delegate.rs)
+[anchor](./tokens/token-2022/extensions/anchor#permanent-delegate) [pinocchio](./tokens/token-2022/extensions/pinocchio/program/src/instructions/permanent_delegate.rs)
 
 ### Create tokens with a transfer-fee.
 
 Create tokens with an inbuilt transfer fee.
 
-[anchor](./tokens/token-2022/transfer-fee/anchor) [native](./tokens/token-2022/transfer-fee/native) [pinocchio](./tokens/token-2022/extensions/pinocchio/program/src/instructions/transfer_fee.rs)
+[anchor](./tokens/token-2022/extensions/anchor#transfer-fee) [native](./tokens/token-2022/transfer-fee/native) [pinocchio](./tokens/token-2022/extensions/pinocchio/program/src/instructions/transfer_fee.rs)
 
 ### Transfer hook - hello world
 

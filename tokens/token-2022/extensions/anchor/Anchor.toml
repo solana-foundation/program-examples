@@ -1,0 +1,17 @@
+[toolchain]
+anchor_version = "1.2.1"
+solana_version = "4.3.2"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+token_extensions = "2azoL1eEGd2yRM2Dxa6Rmt3JcHn4bDVokeRNFiHEGYEZ"
+
+[provider]
+cluster = "Localnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "cargo test"
