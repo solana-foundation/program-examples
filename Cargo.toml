@@ -1,12 +1,10 @@
 [workspace]
 members = [
     #basics
-    "basics/account-data/native/program",
     "basics/checking-accounts/native/program",
     "basics/checking-accounts/pinocchio/program",
     "basics/checking-accounts/anchor/programs/anchor-program-example",
     "basics/checking-accounts/asm",
-    "basics/close-account/native/program",
     "basics/counter/native/program",
     "basics/counter/pinocchio/program",
     "basics/counter/anchor/programs/counter_anchor",
@@ -29,7 +27,7 @@ members = [
     "basics/program-derived-addresses/native/program",
     "basics/program-derived-addresses/pinocchio/program",
     "basics/program-derived-addresses/anchor/programs/*",
-    "basics/realloc/native/program",
+    "basics/account-lifecycle/native/program",
     "basics/account-lifecycle/pinocchio/program",
     "basics/account-lifecycle/anchor/programs/account-lifecycle",
     "basics/favorites/native/program",

@@ -3,26 +3,6 @@
 version = 4
 
 [[package]]
-name = "account-data-native-program"
-version = "0.1.0"
-dependencies = [
- "borsh",
- "litesvm",
- "solana-account-info",
- "solana-cpi",
- "solana-keypair",
- "solana-message",
- "solana-native-token",
- "solana-program-entrypoint",
- "solana-program-error",
- "solana-pubkey 4.3.0",
- "solana-signer",
- "solana-system-interface 3.3.0",
- "solana-sysvar 5.0.0",
- "solana-transaction",
-]
-
-[[package]]
 name = "account-lifecycle"
 version = "0.1.0"
 dependencies = [
@@ -32,6 +12,20 @@ dependencies = [
  "solana-message",
  "solana-signer",
  "solana-transaction",
+]
+
+[[package]]
+name = "account-lifecycle-native-program"
+version = "0.1.0"
+dependencies = [
+ "borsh",
+ "solana-account-info",
+ "solana-cpi",
+ "solana-program-entrypoint",
+ "solana-program-error",
+ "solana-pubkey 4.3.0",
+ "solana-system-interface 3.3.0",
+ "solana-sysvar 5.0.0",
 ]
 
 [[package]]
@@ -1142,25 +1136,6 @@ checksum = "773f3b9af64447d2ce9850330c473515014aa235e6a783b02db81ff39e4a3dad"
 dependencies = [
  "crypto-common 0.1.7",
  "inout",
-]
-
-[[package]]
-name = "close-account-native-program"
-version = "0.1.0"
-dependencies = [
- "borsh",
- "litesvm",
- "solana-account-info",
- "solana-cpi",
- "solana-instruction 3.5.1",
- "solana-keypair",
- "solana-native-token",
- "solana-program-entrypoint",
- "solana-program-error",
- "solana-pubkey 4.3.0",
- "solana-system-interface 3.3.0",
- "solana-sysvar 5.0.0",
- "solana-transaction",
 ]
 
 [[package]]
@@ -3154,25 +3129,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d25bf25ec5ae4a3f1b92f929810509a2f53d7dca2f50b794ff57e3face536c8f"
 dependencies = [
  "rand_core 0.6.4",
-]
-
-[[package]]
-name = "realloc-program"
-version = "0.1.0"
-dependencies = [
- "borsh",
- "litesvm",
- "solana-account-info",
- "solana-cpi",
- "solana-instruction 3.5.1",
- "solana-keypair",
- "solana-native-token",
- "solana-program-entrypoint",
- "solana-program-error",
- "solana-pubkey 4.3.0",
- "solana-system-interface 3.3.0",
- "solana-sysvar 5.0.0",
- "solana-transaction",
 ]
 
 [[package]]
