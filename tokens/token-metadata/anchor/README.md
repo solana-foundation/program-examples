@@ -1,5 +1,7 @@
 # Metaplex token metadata in Anchor
 
+[Metaplex token metadata by framework](../README.md#find-your-example)
+
 The [program](programs/token-metadata/src/lib.rs) compares wallet signatures, PDA signatures and collection verification. The [LiteSVM tests](programs/token-metadata/tests/metadata.rs) show the accounts and signers for each instruction.
 
 Run from this directory using the toolchain in `Anchor.toml`.

@@ -1,6 +1,8 @@
 # Token-2022 extensions in native Rust
 
-Run the five examples from this directory with Rust, the Solana CLI, Node.js and pnpm 10 installed.
+[Token-2022 extensions by framework](../README.md#find-your-example)
+
+Run the five examples from this directory with Rust, the Solana CLI, Node.js and [pnpm 10](../../../../README.md#run-a-grouped-example) installed. Keep the repository checkout intact because this program inherits Rust dependencies from the [root Cargo workspace](../../../../Cargo.toml).
 
 ```sh
 pnpm install --frozen-lockfile
@@ -8,6 +10,8 @@ pnpm build-and-test
 ```
 
 The [program](program/src/lib.rs) uses one list of extensions to calculate the mint size and initialize each extension before initializing the mint. The [test helper](tests/helpers.ts) constructs the instruction and decodes the resulting mint.
+
+## Migration
 
 Each former project now uses `token_2022_extensions_native_program.so`. Send two bytes, the example selector followed by the original decimals byte. The selector numbers match the corresponding Pinocchio examples. Pass the writable mint signer, mint and freeze authority, optional close authority (only for selectors 2 and 3), writable payer signer, Rent sysvar, System Program and Token-2022 program in that order.
 

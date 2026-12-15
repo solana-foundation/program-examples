@@ -1,6 +1,10 @@
 # Account lifecycle in native Rust
 
-Follow a user's profile from creation through reallocation and closure. Run these commands from this directory with Rust, the Solana CLI, Node.js and pnpm 10 installed.
+[Account lifecycle by framework](../README.md#find-your-example)
+
+Follow a user's profile from creation through reallocation and closure.
+
+Run these commands from this directory with Rust, the Solana CLI, Node.js and [pnpm 10](../../../README.md#run-a-grouped-example) installed. Keep the repository checkout intact because this program inherits Rust dependencies from the [root Cargo workspace](../../../Cargo.toml).
 
 ```sh
 pnpm install --frozen-lockfile

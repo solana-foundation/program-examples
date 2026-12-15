@@ -1,10 +1,12 @@
 # Token-2022 extensions with Pinocchio
 
+[Token-2022 extensions by framework](../README.md#find-your-example)
+
 This program demonstrates nine ways to configure a mint or token account. Each row links to a complete instruction and its LiteSVM test. Start with **Non-transferable**, then compare it with **Multiple extensions** to see how to add a close authority to the same mint.
 
 ## Run locally
 
-Copy the whole `pinocchio` directory if you want to run the example outside this repository. With Rust, the Solana CLI, Node.js and pnpm 10 installed, run these commands from that directory.
+Copy the whole `pinocchio` directory if you want to run the example outside this repository. With Rust, the Solana CLI, Node.js and [pnpm 10](../../../../README.md#run-a-grouped-example) installed, run these commands from that directory.
 
 ```sh
 pnpm install --frozen-lockfile

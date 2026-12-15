@@ -2,33 +2,54 @@
 
 ## Onchain program examples for ⚓ Anchor, 🤥 Pinocchio, and 🦀 Native Rust.
 
-[![Anchor](https://github.com/solana-developers/program-examples/actions/workflows/anchor.yml/badge.svg?event=schedule)](https://github.com/solana-developers/program-examples/actions/workflows/anchor.yml) [![Pinocchio](https://github.com/solana-developers/program-examples/actions/workflows/solana-pinocchio.yml/badge.svg?event=schedule)](https://github.com/solana-developers/program-examples/actions/workflows/solana-pinocchio.yml) [![Native](https://github.com/solana-developers/program-examples/actions/workflows/solana-native.yml/badge.svg?event=schedule)](https://github.com/solana-developers/program-examples/actions/workflows/solana-native.yml)
+[![Anchor](https://github.com/solana-foundation/program-examples/actions/workflows/anchor.yml/badge.svg?event=schedule)](https://github.com/solana-foundation/program-examples/actions/workflows/anchor.yml) [![Pinocchio](https://github.com/solana-foundation/program-examples/actions/workflows/solana-pinocchio.yml/badge.svg?event=schedule)](https://github.com/solana-foundation/program-examples/actions/workflows/solana-pinocchio.yml) [![Native](https://github.com/solana-foundation/program-examples/actions/workflows/solana-native.yml/badge.svg?event=schedule)](https://github.com/solana-foundation/program-examples/actions/workflows/solana-native.yml)
 
-This repo contains Solana onchain programs (referred to as 'Smart Contracts' in other blockchains).
+Explore Solana programs by topic in the [catalog](#the-example-programs). Each topic links to the available implementations in [Anchor](https://www.anchor-lang.com/), [Pinocchio](https://github.com/febo/pinocchio) and native Rust.
 
 > [!NOTE]
-> If you're new to Solana, you don't need to create your own programs to perform basic things like making accounts, creating tokens, sending tokens, or minting NFTs. These common tasks are handled with existing programs, for example the System Program (for making account or transferring SOL) or the token program (for creating tokens and NFTs). See the [Solana Developer site](https://solana.com/developers) to learn more.
+> You can create accounts, transfer SOL, issue tokens and mint NFTs using existing Solana programs. These examples show how to perform those operations from your own program. See the [Solana developer site](https://solana.com/developers) for an introduction.
 
-> ⚠️ This repository uses **pnpm** as the default package manager.  
-> Ensure pnpm is installed before running any examples.
+## Where did my example move?
 
-Each folder includes examples for one or more of the following:
+Related examples now share one program and test setup **per framework**. You can follow a single account through its lifecycle or compare token features without rebuilding a separate project for every step. The catalog still lists each topic individually.
 
-- `anchor` - Written using [Anchor](https://www.anchor-lang.com/), the most popular framework for Solana development, which uses Rust.
-  Use `anchor build` and `anchor deploy` to build and deploy the program.
-  Tests are Rust LiteSVM tests in `programs/<program>/tests/`. Run `anchor build`, then `anchor test --skip-build --skip-local-validator --skip-deploy`: some examples' `Anchor.toml` test scripts fetch mainnet fixtures before `cargo test`.
+| Former examples                                           | New folder and framework guide                                             |
+| --------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Account data, realloc and close account                   | [`basics/account-lifecycle`](./basics/account-lifecycle/README.md)         |
+| Create token, PDA mint authority and NFT operations       | [`tokens/token-metadata`](./tokens/token-metadata/README.md)               |
+| Individual Token-2022 extensions, including transfer fees | [`tokens/token-2022/extensions`](./tokens/token-2022/extensions/README.md) |
 
-- `pinocchio` - Written using [Pinocchio](https://github.com/febo/pinocchio), a zero-copy, zero-allocation library for Solana programs.
-  Build and test commands are the same as native examples.
-  Run `pnpm test` to execute tests.
+Keep the framework at the end of the path. For example, `basics/realloc/anchor` moved to [`basics/account-lifecycle/anchor`](./basics/account-lifecycle/anchor/README.md#realloc).
 
-- `native` - Written using Solana's native Rust crates and vanilla Rust.
-  Build and test commands are defined via pnpm scripts and use `litesvm` for testing.
-  Run `pnpm test` to execute tests.
+If you have an existing client, check the framework README for changes to program IDs, instructions, account layouts and PDA seeds. Moving the source does not migrate deployed accounts.
+
+## Run a grouped example
+
+Start at the repository root with Rust and the Solana CLI installed. Choose one framework and run the commands from its directory. The examples below run the account lifecycle tests locally in LiteSVM.
+
+**Anchor** uses the toolchain in `Anchor.toml` and Rust tests under `programs/<program>/tests/`.
+
+```sh
+cd basics/account-lifecycle/anchor
+anchor build --ignore-keys
+anchor test --skip-build --skip-local-validator --skip-deploy
+```
+
+**Pinocchio and native Rust** use Node.js and TypeScript tests under `tests/`. Each project has its own lockfile. The commands below use Corepack to select the repository's pnpm version. If you already have pnpm 10.33.0, you can use `pnpm` directly. Replace `native` with `pinocchio` to run the other implementation.
+
+```sh
+cd basics/account-lifecycle/native
+corepack pnpm@10.33.0 install --frozen-lockfile
+corepack pnpm@10.33.0 build-and-test
+```
+
+Run `corepack pnpm@10.33.0 test` to reuse the built program after editing only TypeScript. The Metaplex examples download a program fixture on first use. See each project README for offline setup.
 
 **If a given example is missing, please send us a PR to add it!** Our aim is to have every example available in every option. We'd also love to see more programs involving staking, wrapped tokens, oracles, compression and VRF. Follow the [contributing guidelines](./CONTRIBUTING.md) to keep things consistent.
 
 ## The example programs
+
+[Basics](#basics) · [Tokens](#tokens) · [Token extensions](#token-extensions) · [Compression](#compression) · [Cryptography](#cryptography) · [Oracles](#oracles) · [Games](#games)
 
 ## Basics
 
@@ -40,7 +61,7 @@ Each folder includes examples for one or more of the following:
 
 ### Account-data
 
-Store and retrieve data using Solana accounts.
+Create a profile and read its data. Continue with [realloc and closure](./basics/account-lifecycle/README.md) on the same account.
 
 [anchor](./basics/account-lifecycle/anchor#account-data) [pinocchio](./basics/account-lifecycle/pinocchio#account-data) [native](./basics/account-lifecycle/native#account-data)
 
@@ -64,7 +85,7 @@ Save and update per-user state on the blockchain, ensuring users can only update
 
 ### Closing Accounts
 
-Close an account and get the Lamports back.
+Close the profile and return its lamports to the signer.
 
 [anchor](./basics/account-lifecycle/anchor#close-account) [pinocchio](./basics/account-lifecycle/pinocchio#close-account) [native](./basics/account-lifecycle/native#close-account)
 
@@ -100,7 +121,7 @@ Store and retrieve state in Solana.
 
 ### Handling accounts that expand in size
 
-How to store state that changes size in Solana.
+Use `realloc` to grow or shrink a profile and adjust its rent balance.
 
 [anchor](./basics/account-lifecycle/anchor#realloc) [pinocchio](./basics/account-lifecycle/pinocchio#realloc) [native](./basics/account-lifecycle/native#realloc)
 
@@ -120,13 +141,13 @@ How to store state that changes size in Solana.
 
 ### Creating tokens
 
-[Create a token on Solana with a token symbol and icon.](./tokens/create-token/README.md)
+[Create an SPL mint and attach Metaplex metadata](./tokens/token-metadata/README.md#create-token) with a name, symbol and URI.
 
 [anchor](./tokens/token-metadata/anchor#create-token) [pinocchio](./tokens/token-metadata/pinocchio#create-token) [native](./tokens/token-metadata/native#create-token)
 
 ### NFT operations
 
-Create an NFT collection, mint NFTs, and verify NFTs as part of a collection using Metaplex Token Metadata. Reminder: you don't need your own program just to mint an NFT, see the note at the top of this README.
+[Create a collection, mint an NFT and verify its membership](./tokens/token-metadata/README.md#nft-operations) using Metaplex Token Metadata.
 
 [anchor](./tokens/token-metadata/anchor#nft-operations) [pinocchio](./tokens/token-metadata/pinocchio#nft-operations)
 
@@ -156,7 +177,7 @@ Create a fundraiser account specifying a target mint and amount, allowing contri
 
 ### Minting a token from inside a program with a PDA as the mint authority
 
-[Mint a Token from inside your own onchain program using the Token program.](./tokens/pda-mint-authority/README.md) Reminder: you don't need your own program just to mint an NFT, see the note at the top of this README.
+[Use a program-derived address (PDA) as the mint authority](./tokens/token-metadata/README.md#pda-mint-authority) and check who may request a signature.
 
 [anchor](./tokens/token-metadata/anchor#pda-mint-authority) [native](./tokens/token-metadata/native#pda-mint-authority) [pinocchio](./tokens/token-metadata/pinocchio#pda-mint-authority)
 
@@ -174,7 +195,7 @@ Control token transfers using an external secp256k1 delegate signature.
 
 ## Token Extensions
 
-The [Pinocchio extensions project](./tokens/token-2022/extensions/pinocchio) has nine instructions and a separate LiteSVM test file for each example. The Pinocchio links for these examples go directly to the instruction source.
+The [Token-2022 guide](./tokens/token-2022/extensions/README.md) maps each extension to its framework project. Pinocchio links below open the instruction source. Token-2022 basics, CPI guard, the NFT metadata pointer example and transfer hooks still have their own projects.
 
 ### Basics - create token mints, mint tokens, and transfer tokens with Token Extensions
 
@@ -190,19 +211,19 @@ Enable CPI guard to prevents certain token action from occurring within CPI (Cro
 
 ### Using default account state
 
-Create new token accounts that are frozen by default.
+Set the default state for new token accounts to frozen, then change it to initialized.
 
 [anchor](./tokens/token-2022/extensions/anchor#default-account-state) [native](./tokens/token-2022/extensions/native#default-account-state) [pinocchio](./tokens/token-2022/extensions/pinocchio/program/src/instructions/default_account_state.rs)
 
 ### Grouping tokens
 
-Create tokens that belong to larger groups of tokens using the Group Pointer extension.
+Create a mint whose group pointer refers to the mint itself.
 
 [anchor](./tokens/token-2022/extensions/anchor#group)
 
 ### Creating token accounts whose owner cannot be changed
 
-Create tokens whose owning program cannot be changed.
+Prevent changes to the owner of a token account.
 
 [anchor](./tokens/token-2022/extensions/anchor#immutable-owner) [pinocchio](./tokens/token-2022/extensions/pinocchio/program/src/instructions/immutable_owner.rs)
 
@@ -220,7 +241,7 @@ Create tokens where transfers must have a memo describing the transaction attach
 
 ### Adding on-chain metadata to the token mint
 
-Create tokens that store their onchain metadata inside the token mint, without needing to use or pay for additional programs.
+Store and update metadata directly on a Token-2022 mint. For a separate Metaplex metadata account, see [token metadata](./tokens/token-metadata/README.md).
 
 [anchor](./tokens/token-2022/extensions/anchor#metadata)
 
@@ -232,13 +253,13 @@ Create an NFT using the Token Extensions metadata pointer, storing onchain metad
 
 ### Allow a designated account to close a mint
 
-Allow a designated account to close a Mint.
+Set an authority that can close a mint when its supply is zero.
 
 [anchor](./tokens/token-2022/extensions/anchor#mint-close-authority) [native](./tokens/token-2022/extensions/native#mint-close-authority) [pinocchio](./tokens/token-2022/extensions/pinocchio/program/src/instructions/mint_close_authority.rs)
 
 ### Using multiple token extensions
 
-Use multiple Token Extensions at once.
+Combine non-transferability and a close authority on one mint.
 
 [native](./tokens/token-2022/extensions/native#multiple-extensions) [pinocchio](./tokens/token-2022/extensions/pinocchio/program/src/instructions/multiple_extensions.rs)
 

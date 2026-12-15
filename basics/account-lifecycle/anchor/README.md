@@ -1,5 +1,7 @@
 # Account lifecycle in Anchor
 
+[Account lifecycle by framework](../README.md#find-your-example)
+
 Follow one profile through [creation, resizing and closure](programs/account-lifecycle/src/lib.rs). Run the [Rust tests](programs/account-lifecycle/tests/lifecycle.rs) from this directory using the toolchain in `Anchor.toml`.
 
 ```sh
@@ -19,4 +21,6 @@ Call `realloc` with a new message. Anchor resizes the profile to fit the message
 
 Call `close` to return the remaining lamports to the user. Both `realloc` and `close` check the signer against the PDA seeds and the stored user. The tests account for transaction fees when checking the refund and verify that a second signer cannot resize or close the profile.
 
-The former account-data, realloc and close-account projects now use one program ID and a new account layout. Create a fresh profile under this program. Manage existing accounts with their original programs.
+## Migration
+
+The former `account-data`, `realloc` and `close-account` projects now use one program ID and a new account layout. Regenerate clients from `target/idl/account_lifecycle.json` and use `create`, `realloc` and `close`. Create a fresh profile under this program. Manage existing accounts with their original programs.

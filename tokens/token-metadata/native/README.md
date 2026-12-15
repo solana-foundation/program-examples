@@ -1,8 +1,10 @@
 # Metaplex token metadata in native Rust
 
+[Metaplex token metadata by framework](../README.md#find-your-example)
+
 The [program](program/src/lib.rs) uses one [mint creation handler](program/src/create.rs) for a wallet signer and a program-derived authority. The [Metaplex helpers](program/src/mpl_util.rs) build the metadata and master edition instructions directly.
 
-Run from this directory with Rust, the Solana CLI, Node.js and pnpm 10 installed.
+Run from this directory with Rust, the Solana CLI, Node.js and [pnpm 10](../../../README.md#run-a-grouped-example) installed. Keep the repository checkout intact because this program inherits Rust dependencies from the [root Cargo workspace](../../../Cargo.toml).
 
 ```sh
 pnpm install --frozen-lockfile

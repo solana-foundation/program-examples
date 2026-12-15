@@ -1,5 +1,7 @@
 # Token-2022 extensions in Anchor
 
+[Token-2022 extensions by framework](../README.md#find-your-example)
+
 Each example starts with its own mint or token account. The [program](programs/token-extensions/src/lib.rs) exposes a separate initializer for each extension. The [shared accounts](programs/token-extensions/src/instructions/common.rs) calculate rent and space from the extension type. Each handler shows when to initialize the extension relative to the base mint or account.
 
 Run from this directory with the toolchain in `Anchor.toml`.
@@ -10,6 +12,8 @@ anchor test --skip-build --skip-local-validator --skip-deploy
 # Or run just the transfer fee example after building
 cargo test --test transfer_fee
 ```
+
+## Migration
 
 The former standalone programs now use one program ID. Regenerate clients from `target/idl/token_extensions.json` and derive PDAs with the new ID.
 

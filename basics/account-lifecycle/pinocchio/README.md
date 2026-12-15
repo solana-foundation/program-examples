@@ -1,6 +1,8 @@
 # Account lifecycle with Pinocchio
 
-Follow one profile from creation through updates, resizing and closure. Run these commands from this directory with Rust, the Solana CLI, Node.js and pnpm 10 installed.
+[Account lifecycle by framework](../README.md#find-your-example)
+
+Follow one profile from creation through updates, resizing and closure. Run these commands from this directory with Rust, the Solana CLI, Node.js and [pnpm 10](../../../README.md#run-a-grouped-example) installed.
 
 ```sh
 pnpm install --frozen-lockfile

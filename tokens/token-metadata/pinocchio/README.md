@@ -1,8 +1,10 @@
 # Token metadata with Pinocchio
 
+[Metaplex token metadata by framework](../README.md#find-your-example)
+
 Compare three ways to create SPL mints and attach Metaplex metadata. Start with a wallet signature, then use a stored mint authority PDA, then create and verify a collection with a separate PDA.
 
-Run from this directory with Rust, the Solana CLI, Node.js and pnpm 10 installed.
+Run from this directory with Rust, the Solana CLI, Node.js and [pnpm 10](../../../README.md#run-a-grouped-example) installed.
 
 ```sh
 pnpm install --frozen-lockfile
