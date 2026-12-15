@@ -102,7 +102,7 @@ borsh = "1.8.1"
 spl-token-2022 = { version = "11.1.0", features = ["no-entrypoint"] }
 
 # program
-solana-account-info = "3.1.1"
+solana-account-info = "3.2.0"
 solana-cpi = "3.1.0"
 solana-msg = "3.1.0"
 solana-program-entrypoint = "3.1.1"
@@ -125,16 +125,16 @@ pinocchio-token-2022 = "0.4.0"
 pinocchio-associated-token-account = "0.4.0"
 
 # testing
-litesvm = "0.18.1"
-solana-instruction = "3.5.1"
+litesvm = "0.18.4"
+solana-instruction = "4.0.0"
 solana-instruction-error = "2.5.0"
 solana-keypair = "3.1.2"
 solana-message = "4.6.0"
 solana-native-token = "3.0.0"
-solana-pubkey = { version = "4.3.0", features = ["borsh", "curve25519"] }
+solana-pubkey = { version = "4.4.0", features = ["borsh", "curve25519"] }
 solana-rent = "4.4.0"
 solana-signer = "3.0.1"
 solana-transaction = "4.3.0"
 solana-transaction-error = "3.4.0"
-solana-address = { version = "2.7.0", features = ["curve25519", "decode"] }
+solana-address = { version = "2.8.0", features = ["curve25519", "decode"] }
 solana-define-syscall = "5.4.0"

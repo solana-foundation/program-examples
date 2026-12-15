@@ -12,13 +12,13 @@ num-derive = "0.4"
 num-traits = "0.2"
 thiserror = "2.0"
 
-solana-account = { version = "~3.4", optional = true }
-solana-account-info = "~3.1"
+solana-account = { version = "4.7.0", optional = true }
+solana-account-info = "~3.2"
 solana-address = { version = "2.6.0", features = ["borsh", "copy", "curve25519", "decode"] }
 solana-cpi = "~3.1"
-solana-instruction = { version = "~3.5", features = ["borsh"] }
-solana-program-error = "~3.0"
-solana-rpc-client = { version = "3.1.8", optional = true }
+solana-instruction = { version = "~4.0", features = ["borsh"] }
+solana-program-error = "~3.0.1"
+solana-rpc-client = { version = "~4.3.2", optional = true }
 
 serde = { version = "1.0", features = ["derive"], optional = true }
 serde_with = { version = "3.20", optional = true }

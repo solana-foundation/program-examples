@@ -26,7 +26,7 @@ pyth-solana-receiver-sdk = "2.0.0"
 
 [dev-dependencies]
 litesvm = "0.18.1"
-solana-account = "4.3.0"
+solana-account = "4.7.0"
 solana-keypair = "3.1.2"
 solana-message = "4.6.0"
 solana-signer = "3.0.1"

@@ -23,7 +23,7 @@ custom-panic = []
 anchor-lang = { version = "1.2.1", features = ["init-if-needed"] }
 anchor-spl = { version = "1.2.1", features = ["metadata"] }
 sha3 = "0.10.8"
-solana-secp256k1-recover = "2.0.0"
+solana-secp256k1-recover = "3.3.1"
 
 [dev-dependencies]
 litesvm = "0.18.1"
