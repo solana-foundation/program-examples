@@ -1,16 +1,14 @@
 [package]
-name = "token-2022-non-transferable-program"
+name = "token-2022-extensions-native-program"
 version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-borsh.workspace  = true
 solana-system-interface.workspace = true
 spl-token-2022-interface.workspace = true
 
 solana-account-info.workspace = true
 solana-cpi.workspace = true
-solana-msg.workspace = true
 solana-program-entrypoint.workspace = true
 solana-program-error.workspace = true
 solana-pubkey.workspace = true

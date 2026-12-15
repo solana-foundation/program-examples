@@ -5747,21 +5747,17 @@ dependencies = [
 ]
 
 [[package]]
-name = "token-2022-default-account-state-program"
+name = "token-2022-extensions-native-program"
 version = "0.1.0"
 dependencies = [
- "borsh",
  "solana-account-info",
  "solana-cpi",
- "solana-msg",
  "solana-program-entrypoint",
  "solana-program-error",
  "solana-pubkey 4.3.0",
  "solana-system-interface 3.3.0",
  "solana-sysvar 5.0.0",
- "spl-associated-token-account-interface",
  "spl-token-2022-interface",
- "spl-token-interface",
 ]
 
 [[package]]
@@ -5771,70 +5767,6 @@ dependencies = [
  "pinocchio",
  "pinocchio-system",
  "pinocchio-token-2022",
-]
-
-[[package]]
-name = "token-2022-mint-close-authority-program"
-version = "0.1.0"
-dependencies = [
- "borsh",
- "solana-account-info",
- "solana-cpi",
- "solana-msg",
- "solana-program-entrypoint",
- "solana-program-error",
- "solana-pubkey 4.3.0",
- "solana-system-interface 3.3.0",
- "solana-sysvar 5.0.0",
- "spl-token-2022-interface",
-]
-
-[[package]]
-name = "token-2022-multiple-extensions-program"
-version = "0.1.0"
-dependencies = [
- "borsh",
- "solana-account-info",
- "solana-cpi",
- "solana-msg",
- "solana-program-entrypoint",
- "solana-program-error",
- "solana-pubkey 4.3.0",
- "solana-system-interface 3.3.0",
- "solana-sysvar 5.0.0",
- "spl-token-2022-interface",
-]
-
-[[package]]
-name = "token-2022-non-transferable-program"
-version = "0.1.0"
-dependencies = [
- "borsh",
- "solana-account-info",
- "solana-cpi",
- "solana-msg",
- "solana-program-entrypoint",
- "solana-program-error",
- "solana-pubkey 4.3.0",
- "solana-system-interface 3.3.0",
- "solana-sysvar 5.0.0",
- "spl-token-2022-interface",
-]
-
-[[package]]
-name = "token-2022-transfer-fees-program"
-version = "0.1.0"
-dependencies = [
- "borsh",
- "solana-account-info",
- "solana-cpi",
- "solana-msg",
- "solana-program-entrypoint",
- "solana-program-error",
- "solana-pubkey 4.3.0",
- "solana-system-interface 3.3.0",
- "solana-sysvar 5.0.0",
- "spl-token-2022-interface",
 ]
 
 [[package]]
