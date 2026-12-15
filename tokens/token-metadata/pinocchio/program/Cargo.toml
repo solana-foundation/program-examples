@@ -1,0 +1,21 @@
+[package]
+name = "token-metadata-pinocchio-program"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+pinocchio = { version = "0.11.2", features = ["cpi", "copy"] }
+pinocchio-system = "0.6.1"
+solana-address = { version = "2", features = ["curve25519", "decode"] }
+pinocchio-token = "0.7.0"
+pinocchio-associated-token-account = "0.4.0"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[features]
+custom-heap = []
+custom-panic = []
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

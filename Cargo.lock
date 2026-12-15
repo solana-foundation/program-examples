@@ -1367,16 +1367,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "create-token-pinocchio-program"
-version = "0.1.0"
-dependencies = [
- "pinocchio",
- "pinocchio-log",
- "pinocchio-system",
- "pinocchio-token",
-]
-
-[[package]]
 name = "create-token-program"
 version = "0.1.0"
 dependencies = [
@@ -2516,18 +2506,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "nft-operations-pinocchio-program"
-version = "0.1.0"
-dependencies = [
- "pinocchio",
- "pinocchio-associated-token-account",
- "pinocchio-log",
- "pinocchio-system",
- "pinocchio-token",
- "solana-address 2.7.0",
-]
-
-[[package]]
 name = "num-bigint"
 version = "0.4.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2692,18 +2670,6 @@ dependencies = [
  "solana-sysvar 5.0.0",
  "spl-associated-token-account-interface",
  "spl-token-interface",
-]
-
-[[package]]
-name = "pda-mint-authority-pinocchio-program"
-version = "0.1.0"
-dependencies = [
- "pinocchio",
- "pinocchio-associated-token-account",
- "pinocchio-log",
- "pinocchio-system",
- "pinocchio-token",
- "solana-address 2.7.0",
 ]
 
 [[package]]
@@ -5893,6 +5859,17 @@ dependencies = [
  "solana-system-interface 3.3.0",
  "solana-sysvar 5.0.0",
  "spl-token-2022-interface",
+]
+
+[[package]]
+name = "token-metadata-pinocchio-program"
+version = "0.1.0"
+dependencies = [
+ "pinocchio",
+ "pinocchio-associated-token-account",
+ "pinocchio-system",
+ "pinocchio-token",
+ "solana-address 2.7.0",
 ]
 
 [[package]]
