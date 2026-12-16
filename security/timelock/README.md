@@ -62,7 +62,7 @@ A signer other than the stored admin gets the built-in `IncorrectAuthority`, and
 ## Limits worth knowing
 
 - `Clock::unix_timestamp` comes from validator votes, so it can drift from wall-clock time by a small amount. Choose delays measured in hours or days, not seconds.
-- `initialize` uses `create_program_account_with_minimum_balance_signed`, which still works when someone has already sent lamports to the PDA and refuses an account that already holds data. Plain `CreateAccount` would fail on a funded address, so anyone could block `initialize` for an admin by funding it first.
+- `initialize` refuses an account that already holds data, then creates the PDA with `CreateAccountAllowPrefund`, which still works when someone has already sent lamports to it. Plain `CreateAccount` would fail on a funded address, so anyone could block `initialize` for an admin by funding it first.
 - The delay is capped at 30 days. Without a cap a huge delay makes every `propose` overflow, and since the delay cannot change, the funds would be stuck for good.
 - The rent-exempt minimum always stays in the timelock. This example has no instruction to close it.
 

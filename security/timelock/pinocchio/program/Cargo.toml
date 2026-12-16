@@ -5,7 +5,7 @@ edition = "2021"
 
 [dependencies]
 pinocchio.workspace = true
-pinocchio-system = { workspace = true, features = ["account-resize"] }
+pinocchio-system.workspace = true
 solana-address.workspace = true
 
 [lib]
