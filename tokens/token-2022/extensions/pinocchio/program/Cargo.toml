@@ -4,9 +4,9 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-pinocchio = { version = "0.11.2", features = ["cpi"] }
-pinocchio-system = "0.6.1"
-pinocchio-token-2022 = "0.4.0"
+pinocchio = { version = "0.12.0", features = ["cpi"] }
+pinocchio-system = "0.7.1"
+pinocchio-token-2022 = "0.5.1"
 
 [lib]
 crate-type = ["cdylib", "lib"]

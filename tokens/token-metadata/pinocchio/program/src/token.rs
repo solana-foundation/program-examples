@@ -1,6 +1,6 @@
 use pinocchio::{cpi::Signer, error::ProgramError, AccountView, ProgramResult};
 use pinocchio_associated_token_account::instructions::CreateIdempotent;
-use pinocchio_system::create_account_with_minimum_balance;
+use pinocchio_system::instructions::CreateAccountAllowPrefund;
 use pinocchio_token::{
     instructions::{InitializeMint2, MintTo},
     state::Mint,
@@ -12,7 +12,8 @@ pub fn create_mint(
     authority: &AccountView,
     decimals: u8,
 ) -> ProgramResult {
-    create_account_with_minimum_balance(mint, Mint::LEN, &pinocchio_token::ID, payer, None)?;
+    CreateAccountAllowPrefund::with_minimum_balance(payer, mint, Mint::LEN as u64, &pinocchio_token::ID, None)?
+        .invoke()?;
     InitializeMint2::new(mint, decimals, authority.address(), Some(authority.address())).invoke()
 }
 
