@@ -9,8 +9,8 @@ name = "block_list"
 
 [dependencies]
 bytemuck = "1.23.0"
-pinocchio = { version = "0.11.2", features = ["cpi", "copy", "account-resize"] }
-pinocchio-system = "0.6.1"
+pinocchio = { version = "0.12.0", features = ["cpi", "copy", "account-resize"] }
+pinocchio-system = "0.7.1"
 pinocchio-log = "0.5.1"
 solana-address = { version = "2", features = ["curve25519", "copy"] }
 

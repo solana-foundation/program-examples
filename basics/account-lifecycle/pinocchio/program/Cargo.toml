@@ -4,8 +4,8 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-pinocchio = { version = "0.11.2", features = ["cpi", "account-resize"] }
-pinocchio-system = "0.6.1"
+pinocchio = { version = "0.12.0", features = ["cpi", "account-resize"] }
+pinocchio-system = "0.7.1"
 solana-address = { version = "2", features = ["curve25519", "decode"] }
 
 [lib]

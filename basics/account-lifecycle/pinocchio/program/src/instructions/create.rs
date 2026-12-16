@@ -2,7 +2,7 @@ use pinocchio::{
     cpi::{Seed, Signer},
     AccountView, Address, ProgramResult,
 };
-use pinocchio_system::create_account_with_minimum_balance_signed;
+use pinocchio_system::instructions::CreateAccountAllowPrefund;
 
 use super::{ADDRESS_LEN, PROFILE_SEED};
 
@@ -17,7 +17,8 @@ pub fn create(
     let seeds = [Seed::from(PROFILE_SEED), Seed::from(user.address().as_ref()), Seed::from(&bump_seed)];
 
     // The program signs for the PDA. The user funds any rent still needed.
-    create_account_with_minimum_balance_signed(profile, ADDRESS_LEN, program_id, user, None, &[Signer::from(&seeds)])?;
+    CreateAccountAllowPrefund::with_minimum_balance(user, profile, ADDRESS_LEN as u64, program_id, None)?
+        .invoke_signed(&[Signer::from(&seeds)])?;
     profile.try_borrow_mut()?.copy_from_slice(address);
     Ok(())
 }

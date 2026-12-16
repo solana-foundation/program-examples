@@ -3,7 +3,7 @@ use pinocchio::{
     error::ProgramError,
     AccountView, Address, ProgramResult,
 };
-use pinocchio_system::create_account_with_minimum_balance_signed;
+use pinocchio_system::instructions::CreateAccountAllowPrefund;
 
 use super::{authority_bump, MINT_SEED};
 
@@ -20,7 +20,8 @@ pub fn init(program_id: &Address, accounts: &mut [AccountView], bump: u8) -> Pro
     }
     let bump_seed = [bump];
     let seeds = [Seed::from(MINT_SEED), Seed::from(payer.address().as_ref()), Seed::from(&bump_seed)];
-    create_account_with_minimum_balance_signed(authority, 1, program_id, payer, None, &[Signer::from(&seeds)])?;
+    CreateAccountAllowPrefund::with_minimum_balance(payer, authority, 1, program_id, None)?
+        .invoke_signed(&[Signer::from(&seeds)])?;
     authority.try_borrow_mut()?[0] = bump;
     Ok(())
 }
