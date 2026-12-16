@@ -4,6 +4,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+overrides:
+  semver@>=7.0.0 <7.8.6: '>=7.8.6'
+
 importers:
 
   .:
@@ -493,8 +496,8 @@ packages:
     resolution: {integrity: sha512-NxNv/kLguCA7p3jE8oL2aEBsrJWgAakBpgmgK6lpPWV+WuOmY6r2/zbAVnP+T8bQlA0nzHXSJSJW0Hq7ylaD2Q==}
     engines: {node: '>= 6'}
 
-  semver@7.8.5:
-    resolution: {integrity: sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA==}
+  semver@7.8.6:
+    resolution: {integrity: sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==}
     engines: {node: '>=10'}
     hasBin: true
 
@@ -573,7 +576,7 @@ snapshots:
       '@iarna/toml': 2.2.5
       '@solana/codecs-strings': 7.1.1(typescript@5.9.3)
       nunjucks: 3.2.4
-      semver: 7.8.5
+      semver: 7.8.6
     transitivePeerDependencies:
       - chokidar
       - fastestsmallesttextencoderdecoder
@@ -935,7 +938,7 @@ snapshots:
       kleur: 3.0.3
       sisteransi: 1.0.5
 
-  semver@7.8.5: {}
+  semver@7.8.6: {}
 
   set-function-length@1.2.2:
     dependencies:
