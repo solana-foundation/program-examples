@@ -137,6 +137,12 @@ Use `realloc` to grow or shrink a profile and adjust its rent balance.
 
 [anchor](./basics/transfer-sol/anchor) [pinocchio](./basics/transfer-sol/pinocchio) [native](./basics/transfer-sol/native)
 
+### Timelock
+
+[Delay a sensitive action so it can be seen, and cancelled, before it runs.](./basics/timelock/README.md)
+
+[pinocchio](./basics/timelock/pinocchio)
+
 ## Tokens
 
 ### Creating tokens
