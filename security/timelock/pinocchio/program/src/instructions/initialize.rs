@@ -3,7 +3,7 @@ use pinocchio::{
     error::ProgramError,
     AccountView, Address, ProgramResult,
 };
-use pinocchio_system::create_program_account_with_minimum_balance_signed;
+use pinocchio_system::instructions::CreateAccountAllowPrefund;
 
 use crate::{error::TimelockError, state::Timelock};
 
@@ -26,16 +26,14 @@ pub fn initialize(program_id: &Address, accounts: &mut [AccountView], delay: i64
         return Err(ProgramError::InvalidSeeds);
     }
 
+    if timelock_account.data_len() != 0 {
+        return Err(ProgramError::AccountAlreadyInitialized);
+    }
+
     let bump_bytes = [bump];
     let seeds = [Seed::from(Timelock::SEED_PREFIX), Seed::from(admin.address().as_ref()), Seed::from(&bump_bytes)];
-    create_program_account_with_minimum_balance_signed(
-        timelock_account,
-        Timelock::LEN,
-        program_id,
-        admin,
-        None,
-        &[Signer::from(&seeds)],
-    )?;
+    CreateAccountAllowPrefund::with_minimum_balance(admin, timelock_account, Timelock::LEN as u64, program_id, None)?
+        .invoke_signed(&[Signer::from(&seeds)])?;
 
     let timelock = Timelock { admin: *admin.address().as_array(), delay, pending: None, bump };
     timelock.serialize(&mut timelock_account.try_borrow_mut()?)

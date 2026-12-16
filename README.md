@@ -137,12 +137,6 @@ Use `realloc` to grow or shrink a profile and adjust its rent balance.
 
 [anchor](./basics/transfer-sol/anchor) [pinocchio](./basics/transfer-sol/pinocchio) [native](./basics/transfer-sol/native)
 
-### Timelock
-
-[Delay a sensitive action so it can be seen, and cancelled, before it runs.](./basics/timelock/README.md)
-
-[pinocchio](./basics/timelock/pinocchio)
-
 ## Tokens
 
 ### Creating tokens
@@ -378,6 +372,12 @@ BN254 and BLS12-381 versions of a BLS multisig, a Groth16 verifier and two Posei
 [Cap how fast an admin can withdraw SPL tokens from a vault using two inline token buckets.](./security/rate-limit/README.md)
 
 [anchor](./security/rate-limit/anchor) [pinocchio](./security/rate-limit/pinocchio)
+
+### Timelock
+
+[Delay a sensitive action so it can be seen, and cancelled, before it runs.](./security/timelock/README.md)
+
+[pinocchio](./security/timelock/pinocchio)
 
 ## Oracles
 

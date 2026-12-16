@@ -39,7 +39,6 @@ members = [
     "basics/transfer-sol/pinocchio/program",
     "basics/transfer-sol/anchor/programs/*",
     "basics/transfer-sol/asm",
-    "basics/timelock/pinocchio/program",
 
     # cryptography
     "cryptography/bls12-381/pinocchio/program",
@@ -56,6 +55,7 @@ members = [
     # security
     "security/rate-limit/anchor/programs/rate-limit",
     "security/rate-limit/pinocchio/program",
+    "security/timelock/pinocchio/program",
 
     # tokens
     "tokens/escrow/native/program",
