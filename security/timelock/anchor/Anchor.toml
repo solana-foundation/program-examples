@@ -1,0 +1,17 @@
+[toolchain]
+anchor_version = "1.2.1"
+solana_version = "4.3.2"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+timelock = "21ocGLz9gwTrRDFHpYrBJQiEnCGsGtCHcUUPVnjPvLn8"
+
+[provider]
+cluster = "Localnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "cargo test"
