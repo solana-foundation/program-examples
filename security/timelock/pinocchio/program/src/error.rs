@@ -2,13 +2,12 @@ use pinocchio::error::ProgramError;
 
 pub enum TimelockError {
     InvalidDelay,
-    AlreadyPending,
-    NoPending,
     NotReady,
     WrongDestination,
     BelowRentExemption,
     InvalidAmount,
     InvalidDestination,
+    WrongVault,
 }
 
 impl From<TimelockError> for ProgramError {
