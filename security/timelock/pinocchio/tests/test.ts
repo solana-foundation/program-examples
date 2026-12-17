@@ -21,7 +21,7 @@ import { FailedTransactionMetadata, LiteSVM, type TransactionMetadata } from 'li
 
 const PROGRAM_SO = 'tests/fixtures/timelock_pinocchio_program.so';
 
-const TIMELOCK_ACCOUNT_SIZE = 97n;
+const TIMELOCK_ACCOUNT_SIZE = 98n;
 const DELAY_SECONDS = 3_600n;
 const MAX_DELAY_SECONDS = 30n * 86_400n;
 const LAMPORTS_PER_SOL = 1_000_000_000n;
@@ -120,12 +120,23 @@ describe('Timelock (Pinocchio)', () => {
         };
     }
 
-    function executeIx(destination: Address, timelockAddress: Address = timelock) {
+    function setDelayIx(signer: KeyPairSigner, delay: bigint) {
+        return {
+            programAddress: programId,
+            accounts: [
+                { address: signer.address, role: AccountRole.READONLY_SIGNER as const, signer },
+                { address: timelock, role: AccountRole.WRITABLE },
+            ],
+            data: Uint8Array.of(4, ...getI64Encoder().encode(delay)),
+        };
+    }
+
+    function executeIx(destination?: Address, timelockAddress: Address = timelock) {
         return {
             programAddress: programId,
             accounts: [
                 { address: timelockAddress, role: AccountRole.WRITABLE },
-                { address: destination, role: AccountRole.WRITABLE },
+                ...(destination ? [{ address: destination, role: AccountRole.WRITABLE }] : []),
             ],
             data: Uint8Array.of(2),
         };
@@ -390,8 +401,8 @@ describe('Timelock (Pinocchio)', () => {
         const attacker = await fundedSigner();
         const forgedData = timelockData();
         forgedData.set(getI64Encoder().encode(now() - 1n), 48);
-        forgedData.set(getU64Encoder().encode(WITHDRAWAL_AMOUNT), 56);
-        forgedData.set(getAddressEncoder().encode(attacker.address), 64);
+        forgedData.set(getU64Encoder().encode(WITHDRAWAL_AMOUNT), 57);
+        forgedData.set(getAddressEncoder().encode(attacker.address), 65);
 
         const forged = (await generateKeyPairSigner()).address;
         svm.setAccount({
@@ -424,6 +435,11 @@ describe('Timelock (Pinocchio)', () => {
         );
         assertFailedWith(
             await send(admin, { ...propose, data: Uint8Array.of(...propose.data, 0) }),
+            'InvalidInstructionData',
+        );
+        const setDelay = setDelayIx(admin, DELAY_SECONDS);
+        assertFailedWith(
+            await send(admin, { ...setDelay, data: Uint8Array.of(...setDelay.data, 0) }),
             'InvalidInstructionData',
         );
         assert.isFalse(svm.getAccount(otherTimelock).exists);
@@ -462,6 +478,72 @@ describe('Timelock (Pinocchio)', () => {
             'ArithmeticOverflow',
         );
         assert.deepEqual(timelockData(), before);
+    });
+
+    it('A delay change waits out the current delay, then applies to the next withdrawal', async () => {
+        const newDelay = 2n * DELAY_SECONDS;
+        const eta = now() + DELAY_SECONDS;
+        assertSucceeded(await send(admin, setDelayIx(admin, newDelay)));
+        const executor = await fundedSigner();
+
+        warpTo(eta - 1n);
+        assertTimelockError(await send(executor, executeIx()), TimelockError.NotReady);
+        warpTo(eta);
+        svm.expireBlockhash();
+        assertSucceeded(await send(executor, executeIx()));
+
+        const destination = (await generateKeyPairSigner()).address;
+        const proposedAt = now();
+        assertSucceeded(await send(admin, proposeIx(admin, destination, WITHDRAWAL_AMOUNT)));
+        warpTo(proposedAt + newDelay - 1n);
+        assertTimelockError(await send(executor, executeIx(destination)), TimelockError.NotReady);
+        warpTo(proposedAt + newDelay);
+        svm.expireBlockhash();
+        assertSucceeded(await send(executor, executeIx(destination)));
+        assert.equal(balanceOf(destination), WITHDRAWAL_AMOUNT);
+    });
+
+    it('A delay change must come from the admin and stay within 1 second to 30 days', async () => {
+        const before = timelockData();
+        const attacker = await fundedSigner();
+
+        assertTimelockError(await send(admin, setDelayIx(admin, 0n)), TimelockError.InvalidDelay);
+        assertTimelockError(await send(admin, setDelayIx(admin, MAX_DELAY_SECONDS + 1n)), TimelockError.InvalidDelay);
+        assertFailedWith(await send(attacker, setDelayIx(attacker, DELAY_SECONDS)), 'IncorrectAuthority');
+        assertFailedWith(
+            await send(attacker, withoutAdminSignature(setDelayIx(admin, DELAY_SECONDS))),
+            'MissingRequiredSignature',
+        );
+        assert.deepEqual(timelockData(), before);
+    });
+
+    it('A pending delay change holds the only pending slot until it runs or is cancelled', async () => {
+        const destination = (await generateKeyPairSigner()).address;
+        const eta = now() + DELAY_SECONDS;
+        assertSucceeded(await send(admin, setDelayIx(admin, 2n * DELAY_SECONDS)));
+
+        assertTimelockError(
+            await send(admin, proposeIx(admin, destination, WITHDRAWAL_AMOUNT)),
+            TimelockError.AlreadyPending,
+        );
+        assertSucceeded(await send(admin, cancelIx(admin)));
+
+        warpTo(eta);
+        assertTimelockError(await send(admin, executeIx()), TimelockError.NoPending);
+    });
+
+    it('Execute rejects a pending action with an unknown type', async () => {
+        const destination = (await generateKeyPairSigner()).address;
+        const eta = await proposeWithdrawal(destination, WITHDRAWAL_AMOUNT);
+        const account = svm.getAccount(timelock);
+        assert(account.exists);
+        const data = Uint8Array.from(account.data);
+        data[56] = 2;
+        svm.setAccount({ ...account, data });
+
+        warpTo(eta);
+        assertFailedWith(await send(admin, executeIx(destination)), 'InvalidAccountData');
+        assert.equal(balanceOf(destination), 0n);
     });
 
     it('The timelock account must be exactly its expected size', async () => {

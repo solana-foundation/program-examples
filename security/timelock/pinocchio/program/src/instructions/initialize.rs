@@ -5,7 +5,7 @@ use pinocchio::{
 };
 use pinocchio_system::instructions::CreateAccountAllowPrefund;
 
-use crate::{error::TimelockError, state::Timelock};
+use crate::state::Timelock;
 
 pub fn initialize(program_id: &Address, accounts: &mut [AccountView], id: u64, delay: i64) -> ProgramResult {
     let [admin, timelock_account, _system_program] = accounts else {
@@ -16,9 +16,7 @@ pub fn initialize(program_id: &Address, accounts: &mut [AccountView], id: u64, d
         return Err(ProgramError::MissingRequiredSignature);
     }
 
-    if !(1..=Timelock::MAX_DELAY).contains(&delay) {
-        return Err(TimelockError::InvalidDelay.into());
-    }
+    Timelock::check_delay(delay)?;
 
     let id_bytes = id.to_le_bytes();
     let (expected_address, bump) =
