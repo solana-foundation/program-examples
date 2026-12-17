@@ -1,9 +1,12 @@
 use pinocchio::{error::ProgramError, AccountView, Address, ProgramResult};
 
-use crate::{error::TimelockError, state::Timelock};
+use crate::{
+    error::TimelockError,
+    state::{Proposal, Vault},
+};
 
 pub fn cancel(program_id: &Address, accounts: &mut [AccountView]) -> ProgramResult {
-    let [admin, timelock_account] = accounts else {
+    let [admin, vault_account, proposal_account] = accounts else {
         return Err(ProgramError::NotEnoughAccountKeys);
     };
 
@@ -11,11 +14,12 @@ pub fn cancel(program_id: &Address, accounts: &mut [AccountView]) -> ProgramResu
         return Err(ProgramError::MissingRequiredSignature);
     }
 
-    let mut timelock = Timelock::load_mut(program_id, timelock_account)?;
-    if timelock.admin() != admin.address().as_array() {
+    if Vault::load_mut(program_id, vault_account)?.admin() != admin.address().as_array() {
         return Err(ProgramError::IncorrectAuthority);
     }
-    timelock.pending()?.ok_or(TimelockError::NoPending)?;
-    timelock.set_pending(None);
-    Ok(())
+    if Proposal::load_mut(program_id, proposal_account)?.vault() != vault_account.address().as_array() {
+        return Err(TimelockError::WrongVault.into());
+    }
+
+    Proposal::close(proposal_account, admin)
 }
