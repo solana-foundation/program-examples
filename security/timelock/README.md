@@ -41,14 +41,14 @@ The vault's 50 bytes:
 
 The proposal's 83 bytes:
 
-| Offset | Field           | Type       | Meaning                                                        |
-| ------ | --------------- | ---------- | -------------------------------------------------------------- |
-| 0      | `discriminator` | `u8`       | Account type, always `2`                                       |
-| 1      | `version`       | `u8`       | Layout version, `1` for this layout                            |
-| 2      | `vault`         | `[u8; 32]` | The vault this proposal acts on                                |
-| 34     | `eta`           | `i64`      | Earliest execution time                                        |
-| 42     | `kind`          | `u8`       | `0` withdrawal, `1` delay change                               |
-| 43     | `action_data`   | `[u8; 40]` | Action payload decoded by `kind` (unused trailing bytes zero)  |
+| Offset | Field           | Type       | Meaning                                                       |
+| ------ | --------------- | ---------- | ------------------------------------------------------------- |
+| 0      | `discriminator` | `u8`       | Account type, always `2`                                      |
+| 1      | `version`       | `u8`       | Layout version, `1` for this layout                           |
+| 2      | `vault`         | `[u8; 32]` | The vault this proposal acts on                               |
+| 34     | `eta`           | `i64`      | Earliest execution time                                       |
+| 42     | `kind`          | `u8`       | `0` withdrawal, `1` delay change                              |
+| 43     | `action_data`   | `[u8; 40]` | Action payload decoded by `kind` (unused trailing bytes zero) |
 
 `action_data` holds `amount: u64` (bytes `0..8`) and `destination: [u8; 32]` (bytes `8..40`) for a withdrawal, or `delay: i64` (bytes `0..8`) for a delay change. `Proposal::action` decodes `kind` and `action_data` into an `Action` enum.
 
