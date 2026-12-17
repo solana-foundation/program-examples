@@ -6,7 +6,7 @@ In this example the sensitive action is a SOL withdrawal from a vault account th
 
 ## Flow
 
-1. `initialize { delay }` creates the timelock account for an admin. `delay` is in seconds, from 1 second to 30 days.
+1. `initialize { id, delay }` creates a timelock account for an admin. `id` lets one admin run several timelocks, each with its own delay and pending withdrawal. `delay` is in seconds, from 1 second to 30 days.
 2. Anyone funds the timelock with a plain System Program transfer. There is no deposit instruction.
 3. `propose { amount }` records a pending withdrawal of `amount` lamports to a destination. Its ETA is the current `Clock::unix_timestamp` plus `delay`.
 4. `execute` sends the lamports to the destination once the clock reaches the ETA, then clears the pending withdrawal.
@@ -14,27 +14,28 @@ In this example the sensitive action is a SOL withdrawal from a vault account th
 
 ## Accounts
 
-The timelock account is a PDA derived from `[b"timelock", admin]`. The program owns it, so `execute` moves lamports by editing balances directly, without a System Program CPI. Its 89 bytes are laid out little-endian:
+The timelock account is a PDA derived from `[b"timelock", admin, id]`, with `id` as 8 little-endian bytes. The program owns it, so `execute` moves lamports by editing balances directly, without a System Program CPI. Its 97 bytes are laid out little-endian:
 
 | Offset | Field         | Type       | Meaning                                                  |
 | ------ | ------------- | ---------- | -------------------------------------------------------- |
 | 0      | `admin`       | `[u8; 32]` | The only key that can propose or cancel                  |
-| 32     | `delay`       | `i64`      | Seconds between a proposal and its ETA, at most 30 days  |
-| 40     | `eta`         | `i64`      | Earliest execution time, `0` when no proposal is pending |
-| 48     | `amount`      | `u64`      | Lamports to withdraw                                     |
-| 56     | `destination` | `[u8; 32]` | The only account `execute` will pay                      |
-| 88     | `bump`        | `u8`       | PDA bump                                                 |
+| 32     | `id`          | `u64`      | Picks this timelock among the admin's timelocks          |
+| 40     | `delay`       | `i64`      | Seconds between a proposal and its ETA, at most 30 days  |
+| 48     | `eta`         | `i64`      | Earliest execution time, `0` when no proposal is pending |
+| 56     | `amount`      | `u64`      | Lamports to withdraw                                     |
+| 64     | `destination` | `[u8; 32]` | The only account `execute` will pay                      |
+| 96     | `bump`        | `u8`       | PDA bump                                                 |
 
 `state.rs` reads the pending fields as `Option<Pending>`, so `execute` and `cancel` never compare `eta` to zero themselves. `propose` refuses an ETA of zero or less so that it can never be written by accident.
 
-| Instruction    | Data          | Accounts                                                          |
-| -------------- | ------------- | ----------------------------------------------------------------- |
-| `0` initialize | `delay: i64`  | admin `[signer, writable]`, timelock `[writable]`, System Program |
-| `1` propose    | `amount: u64` | admin `[signer]`, timelock `[writable]`, destination              |
-| `2` execute    | none          | timelock `[writable]`, destination `[writable]`                   |
-| `3` cancel     | none          | admin `[signer]`, timelock `[writable]`                           |
+| Instruction    | Data                  | Accounts                                                          |
+| -------------- | --------------------- | ----------------------------------------------------------------- |
+| `0` initialize | `id: u64, delay: i64` | admin `[signer, writable]`, timelock `[writable]`, System Program |
+| `1` propose    | `amount: u64`         | admin `[signer]`, timelock `[writable]`, destination              |
+| `2` execute    | none                  | timelock `[writable]`, destination `[writable]`                   |
+| `3` cancel     | none                  | admin `[signer]`, timelock `[writable]`                           |
 
-`propose`, `execute` and `cancel` each check that the program owns the timelock account and that its address matches the PDA from the stored admin and bump.
+`propose`, `execute` and `cancel` each check that the program owns the timelock account and that its address matches the PDA from the stored admin, id and bump.
 
 ## Why `execute` needs no signature
 
@@ -42,7 +43,7 @@ The delay is the guard, not a signer. Once the admin proposes a withdrawal, its 
 
 ## Why `propose` refuses to overwrite
 
-There is one pending slot. If a second proposal replaced the first and kept its ETA, the admin could propose a harmless withdrawal, wait until users stop watching, then swap in a different amount or destination just before the ETA. Refusing to overwrite closes that hole and keeps the rule simple: to change a proposal the admin must `cancel` it and propose again. The two can share one transaction, but the new ETA starts from that moment, so watchers always get the full delay to react.
+Each timelock has one pending slot. An admin who needs several withdrawals in flight uses several timelocks. If a second proposal replaced the first and kept its ETA, the admin could propose a harmless withdrawal, wait until users stop watching, then swap in a different amount or destination just before the ETA. Refusing to overwrite closes that hole and keeps the rule simple: to change a proposal the admin must `cancel` it and propose again. The two can share one transaction, but the new ETA starts from that moment, so watchers always get the full delay to react.
 
 ## Errors
 

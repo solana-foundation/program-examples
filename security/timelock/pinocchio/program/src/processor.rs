@@ -10,7 +10,10 @@ pub fn process_instruction(
     let (discriminator, args) = instruction_data.split_first().ok_or(ProgramError::InvalidInstructionData)?;
 
     match *discriminator {
-        0 => initialize(program_id, accounts, i64::from_le_bytes(eight_bytes(args)?)),
+        0 => {
+            let (id, delay) = args.split_first_chunk::<8>().ok_or(ProgramError::InvalidInstructionData)?;
+            initialize(program_id, accounts, u64::from_le_bytes(*id), i64::from_le_bytes(eight_bytes(delay)?))
+        }
         1 => propose(program_id, accounts, u64::from_le_bytes(eight_bytes(args)?)),
         2 if args.is_empty() => execute(program_id, accounts),
         3 if args.is_empty() => cancel(program_id, accounts),

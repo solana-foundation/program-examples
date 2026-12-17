@@ -21,7 +21,7 @@ import { FailedTransactionMetadata, LiteSVM, type TransactionMetadata } from 'li
 
 const PROGRAM_SO = 'tests/fixtures/timelock_pinocchio_program.so';
 
-const TIMELOCK_ACCOUNT_SIZE = 89n;
+const TIMELOCK_ACCOUNT_SIZE = 97n;
 const DELAY_SECONDS = 3_600n;
 const MAX_DELAY_SECONDS = 30n * 86_400n;
 const LAMPORTS_PER_SOL = 1_000_000_000n;
@@ -58,10 +58,10 @@ describe('Timelock (Pinocchio)', () => {
         return { otherAdmin, otherTimelock: await timelockAddressFor(otherAdmin.address) };
     }
 
-    async function timelockAddressFor(owner: Address): Promise<Address> {
+    async function timelockAddressFor(owner: Address, id = 0n): Promise<Address> {
         const [address] = await getProgramDerivedAddress({
             programAddress: programId,
-            seeds: ['timelock', getAddressEncoder().encode(owner)],
+            seeds: ['timelock', getAddressEncoder().encode(owner), getU64Encoder().encode(id)],
         });
         return address;
     }
@@ -91,7 +91,7 @@ describe('Timelock (Pinocchio)', () => {
         assertFailedWith(result, `InstructionErrorCustom { code: ${code} }`);
     }
 
-    function initializeIx(signer: KeyPairSigner, timelockAddress: Address, delay: bigint) {
+    function initializeIx(signer: KeyPairSigner, timelockAddress: Address, delay: bigint, id = 0n) {
         return {
             programAddress: programId,
             accounts: [
@@ -99,16 +99,21 @@ describe('Timelock (Pinocchio)', () => {
                 { address: timelockAddress, role: AccountRole.WRITABLE },
                 { address: SYSTEM_PROGRAM_ADDRESS, role: AccountRole.READONLY },
             ],
-            data: Uint8Array.of(0, ...getI64Encoder().encode(delay)),
+            data: Uint8Array.of(0, ...getU64Encoder().encode(id), ...getI64Encoder().encode(delay)),
         };
     }
 
-    function proposeIx(signer: KeyPairSigner, destination: Address, amount: bigint) {
+    function proposeIx(
+        signer: KeyPairSigner,
+        destination: Address,
+        amount: bigint,
+        timelockAddress: Address = timelock,
+    ) {
         return {
             programAddress: programId,
             accounts: [
                 { address: signer.address, role: AccountRole.READONLY_SIGNER as const, signer },
-                { address: timelock, role: AccountRole.WRITABLE },
+                { address: timelockAddress, role: AccountRole.WRITABLE },
                 { address: destination, role: AccountRole.READONLY },
             ],
             data: Uint8Array.of(1, ...getU64Encoder().encode(amount)),
@@ -156,8 +161,8 @@ describe('Timelock (Pinocchio)', () => {
         return svm.getBalance(address) ?? 0n;
     }
 
-    function timelockData(): Uint8Array {
-        const account = svm.getAccount(timelock);
+    function timelockData(address: Address = timelock): Uint8Array {
+        const account = svm.getAccount(address);
         assert(account.exists);
         return Uint8Array.from(account.data);
     }
@@ -295,6 +300,34 @@ describe('Timelock (Pinocchio)', () => {
         assertTimelockError(await send(executor, executeIx(destination)), TimelockError.NoPending);
     });
 
+    it('An admin can run several timelocks, each with its own pending withdrawal', async () => {
+        const second = await timelockAddressFor(admin.address, 1n);
+        assert.notEqual(second, timelock);
+        assertFailedWith(await send(admin, initializeIx(admin, second, DELAY_SECONDS, 2n)), 'InvalidSeeds');
+        assertSucceeded(await send(admin, initializeIx(admin, second, DELAY_SECONDS, 1n)));
+        assertSucceeded(
+            await send(
+                admin,
+                getTransferSolInstruction({ source: admin, destination: second, amount: 2n * WITHDRAWAL_AMOUNT }),
+            ),
+        );
+
+        const firstDestination = (await generateKeyPairSigner()).address;
+        const secondDestination = (await generateKeyPairSigner()).address;
+        const eta = await proposeWithdrawal(firstDestination, WITHDRAWAL_AMOUNT);
+        assertSucceeded(await send(admin, proposeIx(admin, secondDestination, WITHDRAWAL_AMOUNT, second)));
+        const firstPending = timelockData();
+
+        warpTo(eta);
+        assertSucceeded(await send(admin, executeIx(secondDestination, second)));
+
+        assert.equal(balanceOf(secondDestination), WITHDRAWAL_AMOUNT);
+        assert.equal(balanceOf(firstDestination), 0n);
+        assert.deepEqual(timelockData(), firstPending);
+        svm.expireBlockhash();
+        assertTimelockError(await send(admin, executeIx(secondDestination, second)), TimelockError.NoPending);
+    });
+
     it('Propose refuses to overwrite a pending withdrawal', async () => {
         const destination = (await generateKeyPairSigner()).address;
         await proposeWithdrawal(destination, WITHDRAWAL_AMOUNT);
@@ -356,9 +389,9 @@ describe('Timelock (Pinocchio)', () => {
     it('Execute rejects a copied timelock account at an address that is not the PDA', async () => {
         const attacker = await fundedSigner();
         const forgedData = timelockData();
-        forgedData.set(getI64Encoder().encode(now() - 1n), 40);
-        forgedData.set(getU64Encoder().encode(WITHDRAWAL_AMOUNT), 48);
-        forgedData.set(getAddressEncoder().encode(attacker.address), 56);
+        forgedData.set(getI64Encoder().encode(now() - 1n), 48);
+        forgedData.set(getU64Encoder().encode(WITHDRAWAL_AMOUNT), 56);
+        forgedData.set(getAddressEncoder().encode(attacker.address), 64);
 
         const forged = (await generateKeyPairSigner()).address;
         svm.setAccount({
