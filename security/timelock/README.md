@@ -27,7 +27,11 @@ Both account types are PDAs owned by the program, so `execute` moves lamports by
 
 `id` and `index` are 8 little-endian bytes. `index` comes from the vault's `next_proposal` counter, which `propose_*` reads and increments, so every proposal of a vault gets a fresh address. A client reads the counter to derive the next proposal address.
 
-`state/` reads both accounts zero-copy: each is a `#[repr(C)]` struct of `u8` and byte-array fields, so it has an alignment of 1 and is cast straight from the account bytes, with no copy in or out. Numbers are stored as little-endian byte arrays and read through accessors.
+Both `anchor/` and `pinocchio/` implement the same flow, PDA seeds, accounts and security checks.
+
+In `anchor/`, `Vault` (56 bytes) and `Proposal` (89 bytes) are standard Anchor `#[account]` structs with 8-byte discriminators and Borsh serialization (`Action` is a Borsh enum).
+
+In `pinocchio/`, `state/` reads both accounts zero-copy: each is a `#[repr(C)]` struct of `u8` and byte-array fields, so it has an alignment of 1 and is cast straight from the account bytes, with no copy in or out. Numbers are stored as little-endian byte arrays and read through accessors.
 
 The vault's 50 bytes:
 
@@ -103,6 +107,13 @@ A signer or rent recipient other than the vault's admin gets the built-in `Incor
 
 ## Run it
 
+From `anchor/`:
+
+```bash
+anchor build --ignore-keys
+anchor test --skip-build --skip-local-validator --skip-deploy
+```
+
 From `pinocchio/`:
 
 ```bash
@@ -110,4 +121,4 @@ pnpm install --frozen-lockfile
 pnpm build-and-test
 ```
 
-The tests run on LiteSVM and move its clock with `setClock` to cross the ETA.
+Both test suites run on LiteSVM and advance the clock sysvar to cross the ETA.
