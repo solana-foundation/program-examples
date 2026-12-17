@@ -23,7 +23,7 @@ import { FailedTransactionMetadata, LiteSVM, type TransactionMetadata } from 'li
 const PROGRAM_SO = 'tests/fixtures/timelock_pinocchio_program.so';
 
 const VAULT_ACCOUNT_SIZE = 50n;
-const PROPOSAL_ACCOUNT_SIZE = 91n;
+const PROPOSAL_ACCOUNT_SIZE = 83n;
 const VAULT_NEXT_PROPOSAL_OFFSET = 42;
 const PROPOSAL_KIND_OFFSET = 42;
 const DELAY_SECONDS = 3_600n;

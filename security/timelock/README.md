@@ -39,20 +39,18 @@ The vault's 50 bytes:
 | 34     | `delay`         | `i64`      | Seconds between a proposal and its ETA, at most 30 days |
 | 42     | `next_proposal` | `u64`      | Index of the next proposal                              |
 
-The proposal's 91 bytes:
+The proposal's 83 bytes:
 
-| Offset | Field           | Type       | Meaning                                         |
-| ------ | --------------- | ---------- | ----------------------------------------------- |
-| 0      | `discriminator` | `u8`       | Account type, always `2`                        |
-| 1      | `version`       | `u8`       | Layout version, `1` for this layout             |
-| 2      | `vault`         | `[u8; 32]` | The vault this proposal acts on                 |
-| 34     | `eta`           | `i64`      | Earliest execution time                         |
-| 42     | `kind`          | `u8`       | `0` withdrawal, `1` delay change                |
-| 43     | `amount`        | `u64`      | Withdrawal: lamports to withdraw                |
-| 51     | `destination`   | `[u8; 32]` | Withdrawal: the only account `execute` will pay |
-| 83     | `new_delay`     | `i64`      | Delay change: the delay to apply                |
+| Offset | Field           | Type       | Meaning                                                        |
+| ------ | --------------- | ---------- | -------------------------------------------------------------- |
+| 0      | `discriminator` | `u8`       | Account type, always `2`                                       |
+| 1      | `version`       | `u8`       | Layout version, `1` for this layout                            |
+| 2      | `vault`         | `[u8; 32]` | The vault this proposal acts on                                |
+| 34     | `eta`           | `i64`      | Earliest execution time                                        |
+| 42     | `kind`          | `u8`       | `0` withdrawal, `1` delay change                               |
+| 43     | `action_data`   | `[u8; 40]` | Action payload decoded by `kind` (unused trailing bytes zero)  |
 
-The fields of the other action stay zero. `Proposal::action` turns them into an `Action` enum with one variant per kind.
+`action_data` holds `amount: u64` (bytes `0..8`) and `destination: [u8; 32]` (bytes `8..40`) for a withdrawal, or `delay: i64` (bytes `0..8`) for a delay change. `Proposal::action` decodes `kind` and `action_data` into an `Action` enum.
 
 PDA seeds are derived and verified on creation (`initialize` and `propose_*`). Neither account signs CPIs after creation, so `load` checks program ownership, exact length, non-zero discriminator and version without re-deriving the PDA (no external actor can write non-zero bytes into an account owned by this program). A wrong length, discriminator, version or `kind` fails with `InvalidAccountData`.
 

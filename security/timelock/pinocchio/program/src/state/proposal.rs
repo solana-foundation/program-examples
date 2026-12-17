@@ -15,13 +15,11 @@ pub struct Proposal {
     vault: [u8; 32],
     eta: [u8; 8],
     kind: u8,
-    amount: [u8; 8],
-    destination: [u8; 32],
-    new_delay: [u8; 8],
+    action_data: [u8; 40],
 }
 
 const _: () = assert!(align_of::<Proposal>() == 1);
-const _: () = assert!(size_of::<Proposal>() == 91);
+const _: () = assert!(size_of::<Proposal>() == 83);
 
 impl Proposal {
     pub const DISCRIMINATOR: u8 = 2;
@@ -38,9 +36,17 @@ impl Proposal {
 
     pub fn initialize(account: &mut AccountView, vault: [u8; 32], eta: i64, action: Action) -> ProgramResult {
         let mut data = account.try_borrow_mut()?;
-        let (kind, amount, destination, new_delay) = match action {
-            Action::Withdraw { amount, destination } => (Self::WITHDRAW, amount.to_le_bytes(), destination, [0; 8]),
-            Action::SetDelay { delay } => (Self::SET_DELAY, [0; 8], [0; 32], delay.to_le_bytes()),
+        let mut action_data = [0; 40];
+        let kind = match action {
+            Action::Withdraw { amount, destination } => {
+                action_data[..8].copy_from_slice(&amount.to_le_bytes());
+                action_data[8..40].copy_from_slice(&destination);
+                Self::WITHDRAW
+            }
+            Action::SetDelay { delay } => {
+                action_data[..8].copy_from_slice(&delay.to_le_bytes());
+                Self::SET_DELAY
+            }
         };
         *Self::from_bytes_mut(&mut data)? = Self {
             discriminator: Self::DISCRIMINATOR,
@@ -48,9 +54,7 @@ impl Proposal {
             vault,
             eta: eta.to_le_bytes(),
             kind,
-            amount,
-            destination,
-            new_delay,
+            action_data,
         };
         Ok(())
     }
@@ -99,11 +103,13 @@ impl Proposal {
     }
 
     pub fn action(&self) -> Result<Action, ProgramError> {
+        let (head, tail) = self.action_data.split_first_chunk::<8>().ok_or(ProgramError::InvalidAccountData)?;
         match self.kind {
             Self::WITHDRAW => {
-                Ok(Action::Withdraw { amount: u64::from_le_bytes(self.amount), destination: self.destination })
+                let destination: [u8; 32] = tail.try_into().map_err(|_| ProgramError::InvalidAccountData)?;
+                Ok(Action::Withdraw { amount: u64::from_le_bytes(*head), destination })
             }
-            Self::SET_DELAY => Ok(Action::SetDelay { delay: i64::from_le_bytes(self.new_delay) }),
+            Self::SET_DELAY => Ok(Action::SetDelay { delay: i64::from_le_bytes(*head) }),
             _ => Err(ProgramError::InvalidAccountData),
         }
     }
