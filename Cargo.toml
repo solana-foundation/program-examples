@@ -52,6 +52,9 @@ members = [
     "cryptography/bn254-to-bls12-381/poseidon-onchain/before/pinocchio/program",
     "cryptography/bn254-to-bls12-381/poseidon-onchain/after/pinocchio/program",
 
+    # security
+    "security/timelock/pinocchio/program",
+
     # tokens
     "tokens/escrow/native/program",
     "tokens/escrow/pinocchio/program",
