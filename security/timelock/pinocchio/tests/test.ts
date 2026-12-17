@@ -297,7 +297,9 @@ describe('Timelock (Pinocchio)', () => {
                     getTransferSolInstruction({ source: griefer, destination: proposal, amount: prefund }),
                 ),
             );
-            assertSucceeded(await send(admin, proposeWithdrawIx(admin, proposal, await randomAddress(), WITHDRAWAL_AMOUNT)));
+            assertSucceeded(
+                await send(admin, proposeWithdrawIx(admin, proposal, await randomAddress(), WITHDRAWAL_AMOUNT)),
+            );
             const proposalAccount = svm.getAccount(proposal);
             assert(proposalAccount.exists);
             assert.equal(proposalAccount.programAddress, programId);
@@ -509,8 +511,14 @@ describe('Timelock (Pinocchio)', () => {
         const exactMax = await proposeWithdrawal(destination, vaultBalance - rentExemptMinimum);
 
         warpTo(exactMax.eta);
-        assertTimelockError(await send(admin, executeIx(tooMuch.proposal, destination)), TimelockError.BelowRentExemption);
-        assertTimelockError(await send(admin, executeIx(underflow.proposal, destination)), TimelockError.BelowRentExemption);
+        assertTimelockError(
+            await send(admin, executeIx(tooMuch.proposal, destination)),
+            TimelockError.BelowRentExemption,
+        );
+        assertTimelockError(
+            await send(admin, executeIx(underflow.proposal, destination)),
+            TimelockError.BelowRentExemption,
+        );
         assert.equal(balanceOf(vault), vaultBalance);
 
         assertSucceeded(await send(admin, executeIx(exactMax.proposal, destination)));
@@ -786,10 +794,7 @@ describe('Timelock (Pinocchio)', () => {
             await send(admin, proposeWithdrawIx(admin, wrongProposal, await randomAddress(), WITHDRAWAL_AMOUNT)),
             'InvalidSeeds',
         );
-        assertFailedWith(
-            await send(admin, proposeSetDelayIx(admin, wrongProposal, DELAY_SECONDS)),
-            'InvalidSeeds',
-        );
+        assertFailedWith(await send(admin, proposeSetDelayIx(admin, wrongProposal, DELAY_SECONDS)), 'InvalidSeeds');
     });
 
     it('Execute rejects a missing destination on withdraw and rejects trailing accounts', async () => {
