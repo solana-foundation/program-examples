@@ -11,17 +11,20 @@ pub fn process_instruction(
 
     match *discriminator {
         0 => {
-            let (id, delay) = args.split_first_chunk::<8>().ok_or(ProgramError::InvalidInstructionData)?;
-            initialize(program_id, accounts, u64::from_le_bytes(*id), i64::from_le_bytes(eight_bytes(delay)?))
+            let (id, rest) = args.split_first_chunk::<8>().ok_or(ProgramError::InvalidInstructionData)?;
+            let delay: [u8; 8] = rest.try_into().map_err(|_| ProgramError::InvalidInstructionData)?;
+            initialize(program_id, accounts, u64::from_le_bytes(*id), i64::from_le_bytes(delay))
         }
-        1 => propose_withdraw(program_id, accounts, u64::from_le_bytes(eight_bytes(args)?)),
+        1 => {
+            let amount: [u8; 8] = args.try_into().map_err(|_| ProgramError::InvalidInstructionData)?;
+            propose_withdraw(program_id, accounts, u64::from_le_bytes(amount))
+        }
         2 if args.is_empty() => execute(program_id, accounts),
         3 if args.is_empty() => cancel(program_id, accounts),
-        4 => propose_set_delay(program_id, accounts, i64::from_le_bytes(eight_bytes(args)?)),
+        4 => {
+            let delay: [u8; 8] = args.try_into().map_err(|_| ProgramError::InvalidInstructionData)?;
+            propose_set_delay(program_id, accounts, i64::from_le_bytes(delay))
+        }
         _ => Err(ProgramError::InvalidInstructionData),
     }
-}
-
-fn eight_bytes(args: &[u8]) -> Result<[u8; 8], ProgramError> {
-    args.try_into().map_err(|_| ProgramError::InvalidInstructionData)
 }
