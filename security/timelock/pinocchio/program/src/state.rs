@@ -1,4 +1,6 @@
-use pinocchio::{error::ProgramError, AccountView, Address, ProgramResult};
+use core::mem::{align_of, size_of};
+
+use pinocchio::{account::RefMut, error::ProgramError, AccountView, Address, ProgramResult};
 
 use crate::error::TimelockError;
 
@@ -14,20 +16,37 @@ pub struct Pending {
     pub action: Action,
 }
 
+#[repr(C)]
 pub struct Timelock {
-    pub admin: [u8; 32],
-    pub id: u64,
-    pub delay: i64,
-    pub pending: Option<Pending>,
-    pub bump: u8,
+    discriminator: u8,
+    version: u8,
+    bump: u8,
+    admin: [u8; 32],
+    id: [u8; 8],
+    delay: [u8; 8],
+    eta: [u8; 8],
+    kind: u8,
+    amount: [u8; 8],
+    destination: [u8; 32],
+    new_delay: [u8; 8],
 }
 
+const _: () = assert!(align_of::<Timelock>() == 1);
+
 impl Timelock {
+    pub const DISCRIMINATOR: u8 = 1;
+
+    pub const VERSION: u8 = 1;
+
     pub const SEED_PREFIX: &'static [u8] = b"timelock";
 
     pub const MAX_DELAY: i64 = 30 * 86_400;
 
-    pub const LEN: usize = 32 + 8 + 8 + 8 + 1 + 40 + 1;
+    pub const LEN: usize = size_of::<Self>();
+
+    const WITHDRAW: u8 = 0;
+
+    const SET_DELAY: u8 = 1;
 
     pub fn check_delay(delay: i64) -> ProgramResult {
         if !(1..=Self::MAX_DELAY).contains(&delay) {
@@ -36,65 +55,98 @@ impl Timelock {
         Ok(())
     }
 
-    pub fn serialize(&self, dst: &mut [u8]) -> Result<(), ProgramError> {
-        let dst = dst.get_mut(..Self::LEN).ok_or(ProgramError::AccountDataTooSmall)?;
-        dst[0..32].copy_from_slice(&self.admin);
-        dst[32..40].copy_from_slice(&self.id.to_le_bytes());
-        dst[40..48].copy_from_slice(&self.delay.to_le_bytes());
-        dst[48..97].fill(0);
-        if let Some(Pending { eta, action }) = self.pending {
-            dst[48..56].copy_from_slice(&eta.to_le_bytes());
-            match action {
-                Action::Withdraw { amount, destination } => {
-                    dst[56] = 0;
-                    dst[57..65].copy_from_slice(&amount.to_le_bytes());
-                    dst[65..97].copy_from_slice(&destination);
-                }
-                Action::SetDelay { delay } => {
-                    dst[56] = 1;
-                    dst[57..65].copy_from_slice(&delay.to_le_bytes());
-                }
-            }
-        }
-        dst[97] = self.bump;
+    pub fn initialize(account: &mut AccountView, admin: [u8; 32], id: u64, delay: i64, bump: u8) -> ProgramResult {
+        let mut data = account.try_borrow_mut()?;
+        *Self::from_bytes_mut(&mut data)? = Self {
+            discriminator: Self::DISCRIMINATOR,
+            version: Self::VERSION,
+            bump,
+            admin,
+            id: id.to_le_bytes(),
+            delay: delay.to_le_bytes(),
+            eta: [0; 8],
+            kind: 0,
+            amount: [0; 8],
+            destination: [0; 32],
+            new_delay: [0; 8],
+        };
         Ok(())
     }
 
-    pub fn deserialize(src: &[u8]) -> Result<Self, ProgramError> {
-        let src: &[u8; Self::LEN] = src.try_into().map_err(|_| ProgramError::InvalidAccountData)?;
-        let eta = i64::from_le_bytes(src[48..56].try_into().unwrap());
-        let pending = match (eta, src[56]) {
-            (0, _) => None,
-            (_, 0) => Some(Action::Withdraw {
-                amount: u64::from_le_bytes(src[57..65].try_into().unwrap()),
-                destination: src[65..97].try_into().unwrap(),
-            }),
-            (_, 1) => Some(Action::SetDelay { delay: i64::from_le_bytes(src[57..65].try_into().unwrap()) }),
-            _ => return Err(ProgramError::InvalidAccountData),
-        }
-        .map(|action| Pending { eta, action });
-        Ok(Self {
-            admin: src[0..32].try_into().unwrap(),
-            id: u64::from_le_bytes(src[32..40].try_into().unwrap()),
-            delay: i64::from_le_bytes(src[40..48].try_into().unwrap()),
-            pending,
-            bump: src[97],
-        })
-    }
-
-    pub fn load(program_id: &Address, account: &AccountView) -> Result<Self, ProgramError> {
+    pub fn load_mut<'a>(program_id: &Address, account: &'a mut AccountView) -> Result<RefMut<'a, Self>, ProgramError> {
         if !account.owned_by(program_id) {
             return Err(ProgramError::InvalidAccountOwner);
         }
-        let timelock = Self::deserialize(&account.try_borrow()?)?;
+        let address = *account.address().as_array();
+        let timelock = RefMut::try_map(account.try_borrow_mut()?, Self::from_bytes_mut).map_err(|(_, error)| error)?;
+        if timelock.discriminator != Self::DISCRIMINATOR || timelock.version != Self::VERSION {
+            return Err(ProgramError::InvalidAccountData);
+        }
         let expected_address = Address::create_program_address(
-            &[Self::SEED_PREFIX, &timelock.admin, &timelock.id.to_le_bytes(), &[timelock.bump]],
+            &[Self::SEED_PREFIX, &timelock.admin, &timelock.id, &[timelock.bump]],
             program_id,
         )
         .map_err(|_| ProgramError::InvalidSeeds)?;
-        if account.address() != &expected_address {
+        if expected_address.as_array() != &address {
             return Err(ProgramError::InvalidSeeds);
         }
         Ok(timelock)
+    }
+
+    fn from_bytes_mut(bytes: &mut [u8]) -> Result<&mut Self, ProgramError> {
+        if bytes.len() != Self::LEN {
+            return Err(ProgramError::InvalidAccountData);
+        }
+        // SAFETY: the length matches and every field is a u8 or a byte array, so any bytes form a valid
+        // Timelock and its alignment of 1 holds at any address.
+        Ok(unsafe { &mut *bytes.as_mut_ptr().cast::<Self>() })
+    }
+
+    pub fn admin(&self) -> &[u8; 32] {
+        &self.admin
+    }
+
+    pub fn delay(&self) -> i64 {
+        i64::from_le_bytes(self.delay)
+    }
+
+    pub fn set_delay(&mut self, delay: i64) {
+        self.delay = delay.to_le_bytes();
+    }
+
+    pub fn pending(&self) -> Result<Option<Pending>, ProgramError> {
+        let eta = i64::from_le_bytes(self.eta);
+        let action = match (eta, self.kind) {
+            (0, _) => return Ok(None),
+            (_, Self::WITHDRAW) => {
+                Action::Withdraw { amount: u64::from_le_bytes(self.amount), destination: self.destination }
+            }
+            (_, Self::SET_DELAY) => Action::SetDelay { delay: i64::from_le_bytes(self.new_delay) },
+            _ => return Err(ProgramError::InvalidAccountData),
+        };
+        Ok(Some(Pending { eta, action }))
+    }
+
+    pub fn set_pending(&mut self, pending: Option<Pending>) {
+        self.eta = [0; 8];
+        self.kind = 0;
+        self.amount = [0; 8];
+        self.destination = [0; 32];
+        self.new_delay = [0; 8];
+        let Some(Pending { eta, action }) = pending else {
+            return;
+        };
+        self.eta = eta.to_le_bytes();
+        match action {
+            Action::Withdraw { amount, destination } => {
+                self.kind = Self::WITHDRAW;
+                self.amount = amount.to_le_bytes();
+                self.destination = destination;
+            }
+            Action::SetDelay { delay } => {
+                self.kind = Self::SET_DELAY;
+                self.new_delay = delay.to_le_bytes();
+            }
+        }
     }
 }

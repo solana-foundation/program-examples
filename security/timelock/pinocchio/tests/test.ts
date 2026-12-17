@@ -21,7 +21,7 @@ import { FailedTransactionMetadata, LiteSVM, type TransactionMetadata } from 'li
 
 const PROGRAM_SO = 'tests/fixtures/timelock_pinocchio_program.so';
 
-const TIMELOCK_ACCOUNT_SIZE = 98n;
+const TIMELOCK_ACCOUNT_SIZE = 108n;
 const DELAY_SECONDS = 3_600n;
 const MAX_DELAY_SECONDS = 30n * 86_400n;
 const LAMPORTS_PER_SOL = 1_000_000_000n;
@@ -237,6 +237,7 @@ describe('Timelock (Pinocchio)', () => {
         assert.equal(account.programAddress, programId);
         assert.equal(BigInt(account.data.length), TIMELOCK_ACCOUNT_SIZE);
         assert.equal(account.lamports, svm.minimumBalanceForRentExemption(TIMELOCK_ACCOUNT_SIZE));
+        assert.deepEqual([...account.data.subarray(0, 2)], [1, 1]);
     });
 
     it('Initialize, propose and cancel require the admin signature', async () => {
@@ -400,9 +401,10 @@ describe('Timelock (Pinocchio)', () => {
     it('Execute rejects a copied timelock account at an address that is not the PDA', async () => {
         const attacker = await fundedSigner();
         const forgedData = timelockData();
-        forgedData.set(getI64Encoder().encode(now() - 1n), 48);
-        forgedData.set(getU64Encoder().encode(WITHDRAWAL_AMOUNT), 57);
-        forgedData.set(getAddressEncoder().encode(attacker.address), 65);
+        forgedData.set(getI64Encoder().encode(now() - 1n), 51);
+        forgedData[59] = 0;
+        forgedData.set(getU64Encoder().encode(WITHDRAWAL_AMOUNT), 60);
+        forgedData.set(getAddressEncoder().encode(attacker.address), 68);
 
         const forged = (await generateKeyPairSigner()).address;
         svm.setAccount({
@@ -538,11 +540,31 @@ describe('Timelock (Pinocchio)', () => {
         const account = svm.getAccount(timelock);
         assert(account.exists);
         const data = Uint8Array.from(account.data);
-        data[56] = 2;
+        data[59] = 2;
         svm.setAccount({ ...account, data });
 
         warpTo(eta);
         assertFailedWith(await send(admin, executeIx(destination)), 'InvalidAccountData');
+        assert.equal(balanceOf(destination), 0n);
+    });
+
+    it('Every instruction rejects a timelock with the wrong discriminator or version', async () => {
+        const destination = (await generateKeyPairSigner()).address;
+        const eta = await proposeWithdrawal(destination, WITHDRAWAL_AMOUNT);
+        const account = svm.getAccount(timelock);
+        assert(account.exists);
+        warpTo(eta);
+
+        for (const offset of [0, 1]) {
+            const data = Uint8Array.from(account.data);
+            data[offset] = 2;
+            svm.setAccount({ ...account, data });
+            svm.expireBlockhash();
+
+            assertFailedWith(await send(admin, executeIx(destination)), 'InvalidAccountData');
+            assertFailedWith(await send(admin, cancelIx(admin)), 'InvalidAccountData');
+            assertFailedWith(await send(admin, setDelayIx(admin, DELAY_SECONDS)), 'InvalidAccountData');
+        }
         assert.equal(balanceOf(destination), 0n);
     });
 
