@@ -1,7 +1,7 @@
 import {
     AccountRole,
     type Address,
-    appendTransactionMessageInstruction,
+    appendTransactionMessageInstructions,
     createTransactionMessage,
     generateKeyPairSigner,
     getAddressEncoder,
@@ -16,16 +16,16 @@ import {
     setTransactionMessageFeePayerSigner,
     signTransactionMessageWithSigners,
 } from '@solana/kit';
-import { getTransferSolInstruction, SYSTEM_PROGRAM_ADDRESS } from '@solana-program/system';
+import { getCreateAccountInstruction, getTransferSolInstruction, SYSTEM_PROGRAM_ADDRESS } from '@solana-program/system';
 import { assert } from 'chai';
 import { FailedTransactionMetadata, LiteSVM, type TransactionMetadata } from 'litesvm';
 
 const PROGRAM_SO = 'tests/fixtures/timelock_pinocchio_program.so';
 
-const VAULT_ACCOUNT_SIZE = 59n;
-const PROPOSAL_ACCOUNT_SIZE = 100n;
-const VAULT_NEXT_PROPOSAL_OFFSET = 51;
-const PROPOSAL_KIND_OFFSET = 51;
+const VAULT_ACCOUNT_SIZE = 50n;
+const PROPOSAL_ACCOUNT_SIZE = 91n;
+const VAULT_NEXT_PROPOSAL_OFFSET = 42;
+const PROPOSAL_KIND_OFFSET = 42;
 const DELAY_SECONDS = 3_600n;
 const MAX_DELAY_SECONDS = 30n * 86_400n;
 const LAMPORTS_PER_SOL = 1_000_000_000n;
@@ -82,12 +82,12 @@ describe('Timelock (Pinocchio)', () => {
         return { otherAdmin, otherVault: await vaultAddressFor(otherAdmin.address) };
     }
 
-    async function send(feePayer: KeyPairSigner, instruction: Instruction): Promise<SendResult> {
+    async function send(feePayer: KeyPairSigner, ...instructions: Instruction[]): Promise<SendResult> {
         const message = pipe(
             createTransactionMessage({ version: 0 }),
             m => setTransactionMessageFeePayerSigner(feePayer, m),
             m => svm.setTransactionMessageLifetimeUsingLatestBlockhash(m),
-            m => appendTransactionMessageInstruction(instruction, m),
+            m => appendTransactionMessageInstructions(instructions, m),
         );
         return svm.sendTransaction(await signTransactionMessageWithSigners(message));
     }
@@ -98,9 +98,9 @@ describe('Timelock (Pinocchio)', () => {
         }
     }
 
-    function assertFailedWith(result: SendResult, error: string) {
+    function assertFailedWith(result: SendResult, error: string, index = 0) {
         assert.instanceOf(result, FailedTransactionMetadata);
-        assert.equal(result.err().toString(), `TransactionErrorInstructionError { index: 0, error: ${error} }`);
+        assert.equal(result.err().toString(), `TransactionErrorInstructionError { index: ${index}, error: ${error} }`);
     }
 
     function assertTimelockError(result: SendResult, code: number) {
@@ -252,25 +252,23 @@ describe('Timelock (Pinocchio)', () => {
         vault = await initializeFundedVault(0n);
     });
 
-    it('Initialize rejects a zero delay and a delay above 30 days', async () => {
+    it('Initialize rejects a non-positive delay and a delay above 30 days', async () => {
         const { otherAdmin, otherVault } = await uninitializedVault();
 
-        assertTimelockError(
-            await send(otherAdmin, initializeIx(otherAdmin, otherVault, 0n)),
-            TimelockError.InvalidDelay,
-        );
-        assertTimelockError(
-            await send(otherAdmin, initializeIx(otherAdmin, otherVault, MAX_DELAY_SECONDS + 1n)),
-            TimelockError.InvalidDelay,
-        );
+        for (const badDelay of [-1n, 0n, MAX_DELAY_SECONDS + 1n]) {
+            assertTimelockError(
+                await send(otherAdmin, initializeIx(otherAdmin, otherVault, badDelay)),
+                TimelockError.InvalidDelay,
+            );
+        }
         assert.isFalse(svm.getAccount(otherVault).exists);
 
         assertSucceeded(await send(otherAdmin, initializeIx(otherAdmin, otherVault, MAX_DELAY_SECONDS)));
     });
 
-    it('Initialize still works when someone funded the vault address first', async () => {
-        const { otherAdmin, otherVault } = await uninitializedVault();
+    it('Initialize and propose still work when someone funded the PDA address first', async () => {
         const griefer = await fundedSigner();
+        const { otherAdmin, otherVault } = await uninitializedVault();
         assertSucceeded(
             await send(
                 griefer,
@@ -281,15 +279,31 @@ describe('Timelock (Pinocchio)', () => {
                 }),
             ),
         );
-
         assertSucceeded(await send(otherAdmin, initializeIx(otherAdmin, otherVault, DELAY_SECONDS)));
 
-        const account = svm.getAccount(otherVault);
-        assert(account.exists);
-        assert.equal(account.programAddress, programId);
-        assert.equal(BigInt(account.data.length), VAULT_ACCOUNT_SIZE);
-        assert.equal(account.lamports, svm.minimumBalanceForRentExemption(VAULT_ACCOUNT_SIZE));
-        assert.deepEqual([...account.data.subarray(0, 2)], [1, 1]);
+        const vaultAccount = svm.getAccount(otherVault);
+        assert(vaultAccount.exists);
+        assert.equal(vaultAccount.programAddress, programId);
+        assert.equal(BigInt(vaultAccount.data.length), VAULT_ACCOUNT_SIZE);
+        assert.equal(vaultAccount.lamports, svm.minimumBalanceForRentExemption(VAULT_ACCOUNT_SIZE));
+        assert.deepEqual([...vaultAccount.data.subarray(0, 2)], [1, 1]);
+
+        const proposalRent = svm.minimumBalanceForRentExemption(PROPOSAL_ACCOUNT_SIZE);
+        for (const prefund of [svm.minimumBalanceForRentExemption(0n), proposalRent + 10_000n]) {
+            const proposal = await nextProposalAddress();
+            assertSucceeded(
+                await send(
+                    griefer,
+                    getTransferSolInstruction({ source: griefer, destination: proposal, amount: prefund }),
+                ),
+            );
+            assertSucceeded(await send(admin, proposeWithdrawIx(admin, proposal, await randomAddress(), WITHDRAWAL_AMOUNT)));
+            const proposalAccount = svm.getAccount(proposal);
+            assert(proposalAccount.exists);
+            assert.equal(proposalAccount.programAddress, programId);
+            assert.equal(BigInt(proposalAccount.data.length), PROPOSAL_ACCOUNT_SIZE);
+            assert.equal(proposalAccount.lamports, prefund > proposalRent ? prefund : proposalRent);
+        }
     });
 
     it('Initialize cannot run again on an existing vault', async () => {
@@ -448,44 +462,60 @@ describe('Timelock (Pinocchio)', () => {
         assert.equal(balanceOf(secondDestination), 2n * WITHDRAWAL_AMOUNT);
     });
 
-    it('Cancel closes the proposal, refunds its rent to the admin, and it can never execute', async () => {
+    it('Cancel closes the proposal before or after the ETA, refunds exact rent to the admin, and prevents execution', async () => {
+        const feePayer = await fundedSigner();
         const destination = await randomAddress();
         const { proposal, eta } = await proposeWithdrawal(destination, WITHDRAWAL_AMOUNT);
         const proposalRent = balanceOf(proposal);
         const adminBefore = balanceOf(admin.address);
 
-        assertSucceeded(await send(admin, cancelIx(admin, proposal)));
-        const fee = adminBefore + proposalRent - balanceOf(admin.address);
-        assert.isTrue(fee > 0n && fee < proposalRent);
+        assertSucceeded(await send(feePayer, cancelIx(admin, proposal)));
+        assert.equal(balanceOf(admin.address), adminBefore + proposalRent);
         assert.isFalse(svm.getAccount(proposal).exists);
 
         warpTo(eta);
         assertFailedWith(await send(admin, executeIx(proposal, destination)), 'InvalidAccountOwner');
         assert.equal(balanceOf(destination), 0n);
+
+        const late = await proposeDelayChange(2n * DELAY_SECONDS);
+        warpTo(late.eta + 60n);
+        const lateRent = balanceOf(late.proposal);
+        const adminBeforeLate = balanceOf(admin.address);
+        assertSucceeded(await send(feePayer, cancelIx(admin, late.proposal)));
+        assert.equal(balanceOf(admin.address), adminBeforeLate + lateRent);
+        assert.isFalse(svm.getAccount(late.proposal).exists);
     });
 
     it('Execute pays only the proposed destination', async () => {
         const { proposal, eta } = await proposeWithdrawal(await randomAddress(), WITHDRAWAL_AMOUNT);
         const attacker = await fundedSigner();
-        const attackerBefore = balanceOf(attacker.address);
+        const vaultBefore = balanceOf(vault);
 
         warpTo(eta);
         assertTimelockError(
             await send(attacker, executeIx(proposal, attacker.address)),
             TimelockError.WrongDestination,
         );
-        assert.isTrue(balanceOf(attacker.address) < attackerBefore);
+        assert.isTrue(svm.getAccount(proposal).exists);
+        assert.equal(balanceOf(vault), vaultBefore);
     });
 
-    it('Execute refuses to leave the vault below rent exemption', async () => {
+    it('Execute rejects draining below rent exemption or above balance, and allows draining to exact rent exemption', async () => {
         const rentExemptMinimum = svm.minimumBalanceForRentExemption(VAULT_ACCOUNT_SIZE);
         const vaultBalance = balanceOf(vault);
         const destination = await randomAddress();
-        const { proposal, eta } = await proposeWithdrawal(destination, vaultBalance - rentExemptMinimum + 1n);
+        const tooMuch = await proposeWithdrawal(destination, vaultBalance - rentExemptMinimum + 1n);
+        const underflow = await proposeWithdrawal(destination, vaultBalance + 1n);
+        const exactMax = await proposeWithdrawal(destination, vaultBalance - rentExemptMinimum);
 
-        warpTo(eta);
-        assertTimelockError(await send(admin, executeIx(proposal, destination)), TimelockError.BelowRentExemption);
+        warpTo(exactMax.eta);
+        assertTimelockError(await send(admin, executeIx(tooMuch.proposal, destination)), TimelockError.BelowRentExemption);
+        assertTimelockError(await send(admin, executeIx(underflow.proposal, destination)), TimelockError.BelowRentExemption);
         assert.equal(balanceOf(vault), vaultBalance);
+
+        assertSucceeded(await send(admin, executeIx(exactMax.proposal, destination)));
+        assert.equal(balanceOf(vault), rentExemptMinimum);
+        assert.equal(balanceOf(destination), vaultBalance - rentExemptMinimum);
     });
 
     it('An admin can run several vaults, and a proposal only acts on its own vault', async () => {
@@ -513,35 +543,47 @@ describe('Timelock (Pinocchio)', () => {
         assert.equal(balanceOf(destination), WITHDRAWAL_AMOUNT);
     });
 
-    it('Execute rejects a copied proposal at an address that is not the PDA', async () => {
+    it('Every instruction rejects an uninitialized account assigned to the program or owned by another program', async () => {
         const attacker = await fundedSigner();
-        const { proposal, eta } = await proposeWithdrawal(attacker.address, WITHDRAWAL_AMOUNT);
-        const account = svm.getAccount(proposal);
-        assert(account.exists);
-
-        const forged = await randomAddress();
-        svm.setAccount({ ...account, address: forged });
-
-        warpTo(eta);
-        assertFailedWith(await send(attacker, executeIx(forged, attacker.address)), 'InvalidSeeds');
-        assert.isTrue(svm.getAccount(forged).exists);
-    });
-
-    it('Propose rejects a copied vault at an address that is not the PDA', async () => {
-        const account = svm.getAccount(vault);
-        assert(account.exists);
-        const forged = await randomAddress();
-        svm.setAccount({ ...account, address: forged });
+        const fakeVault = await generateKeyPairSigner();
+        const fakeProposal = await generateKeyPairSigner();
+        assertSucceeded(
+            await send(
+                attacker,
+                getCreateAccountInstruction({
+                    payer: attacker,
+                    newAccount: fakeVault,
+                    lamports: svm.minimumBalanceForRentExemption(VAULT_ACCOUNT_SIZE),
+                    space: VAULT_ACCOUNT_SIZE,
+                    programAddress: programId,
+                }),
+                getCreateAccountInstruction({
+                    payer: attacker,
+                    newAccount: fakeProposal,
+                    lamports: svm.minimumBalanceForRentExemption(PROPOSAL_ACCOUNT_SIZE),
+                    space: PROPOSAL_ACCOUNT_SIZE,
+                    programAddress: programId,
+                }),
+            ),
+        );
 
         const [proposal] = await getProgramDerivedAddress({
             programAddress: programId,
-            seeds: ['proposal', getAddressEncoder().encode(forged), getU64Encoder().encode(0n)],
+            seeds: ['proposal', getAddressEncoder().encode(fakeVault.address), getU64Encoder().encode(0n)],
         });
         assertFailedWith(
-            await send(admin, proposeWithdrawIx(admin, proposal, await randomAddress(), WITHDRAWAL_AMOUNT, forged)),
-            'InvalidSeeds',
+            await send(
+                admin,
+                proposeWithdrawIx(admin, proposal, await randomAddress(), WITHDRAWAL_AMOUNT, fakeVault.address),
+            ),
+            'InvalidAccountData',
         );
-        assert.isFalse(svm.getAccount(proposal).exists);
+        assertFailedWith(await send(attacker, executeIx(fakeProposal.address, attacker.address)), 'InvalidAccountData');
+        assertFailedWith(await send(admin, cancelIx(admin, fakeProposal.address)), 'InvalidAccountData');
+
+        const systemOwned = await randomAddress();
+        assertFailedWith(await send(attacker, executeIx(systemOwned, attacker.address)), 'InvalidAccountOwner');
+        assertFailedWith(await send(admin, cancelIx(admin, systemOwned)), 'InvalidAccountOwner');
     });
 
     it('Every instruction rejects instruction data of the wrong length', async () => {
@@ -609,11 +651,12 @@ describe('Timelock (Pinocchio)', () => {
     it('A delay change must stay within 1 second to 30 days', async () => {
         const proposal = await nextProposalAddress();
 
-        assertTimelockError(await send(admin, proposeSetDelayIx(admin, proposal, 0n)), TimelockError.InvalidDelay);
-        assertTimelockError(
-            await send(admin, proposeSetDelayIx(admin, proposal, MAX_DELAY_SECONDS + 1n)),
-            TimelockError.InvalidDelay,
-        );
+        for (const badDelay of [-1n, 0n, MAX_DELAY_SECONDS + 1n]) {
+            assertTimelockError(
+                await send(admin, proposeSetDelayIx(admin, proposal, badDelay)),
+                TimelockError.InvalidDelay,
+            );
+        }
         assert.isFalse(svm.getAccount(proposal).exists);
     });
 
@@ -662,11 +705,114 @@ describe('Timelock (Pinocchio)', () => {
         ] as const) {
             const original = svm.getAccount(target);
             assert(original.exists);
-            svm.setAccount({ ...original, data: Uint8Array.of(...original.data, 0), space: size + 1n });
-            svm.expireBlockhash();
-
-            assertFailedWith(await send(admin, cancelIx(admin, proposal)), 'InvalidAccountData');
+            for (const [data, space] of [
+                [Uint8Array.of(...original.data, 0), size + 1n],
+                [original.data.subarray(0, original.data.length - 1), size - 1n],
+            ] as const) {
+                svm.setAccount({ ...original, data, space });
+                svm.expireBlockhash();
+                assertFailedWith(await send(admin, cancelIx(admin, proposal)), 'InvalidAccountData');
+            }
             svm.setAccount(original);
         }
+    });
+
+    it('Closed proposals cannot be revived and re-executed in the same transaction', async () => {
+        const destination = await randomAddress();
+        const { proposal, eta } = await proposeWithdrawal(destination, WITHDRAWAL_AMOUNT);
+        const executor = await fundedSigner();
+
+        warpTo(eta);
+        const exec = executeIx(proposal, destination);
+        const revive = getTransferSolInstruction({
+            source: executor,
+            destination: proposal,
+            amount: svm.minimumBalanceForRentExemption(PROPOSAL_ACCOUNT_SIZE),
+        });
+        assertFailedWith(await send(executor, exec, revive, exec), 'InvalidAccountOwner', 2);
+        assert.equal(balanceOf(destination), 0n);
+    });
+
+    it('Vault and proposal accounts cannot be swapped for each other', async () => {
+        const destination = await randomAddress();
+        const { proposal, eta } = await proposeWithdrawal(destination, WITHDRAWAL_AMOUNT);
+
+        warpTo(eta);
+        assertFailedWith(
+            await send(admin, executeIx(vault, destination, { vaultAddress: proposal })),
+            'InvalidAccountData',
+        );
+        assertFailedWith(await send(admin, cancelIx(admin, vault, proposal)), 'InvalidAccountData');
+        assert.isTrue(svm.getAccount(proposal).exists);
+    });
+
+    it('Initialize and propose reject a wrong System Program account', async () => {
+        const bogus = await randomAddress();
+        const { otherAdmin, otherVault } = await uninitializedVault();
+        const init = initializeIx(otherAdmin, otherVault, DELAY_SECONDS);
+        assertFailedWith(
+            await send(otherAdmin, {
+                ...init,
+                accounts: [...init.accounts.slice(0, 2), { address: bogus, role: AccountRole.READONLY }],
+            }),
+            'IncorrectProgramId',
+        );
+
+        const proposal = await nextProposalAddress();
+        const withdraw = proposeWithdrawIx(admin, proposal, SYSTEM_PROGRAM_ADDRESS, WITHDRAWAL_AMOUNT);
+        assertFailedWith(
+            await send(admin, {
+                ...withdraw,
+                accounts: [...withdraw.accounts.slice(0, 4), { address: bogus, role: AccountRole.READONLY }],
+            }),
+            'IncorrectProgramId',
+        );
+
+        const setDelay = proposeSetDelayIx(admin, proposal, DELAY_SECONDS);
+        assertFailedWith(
+            await send(admin, {
+                ...setDelay,
+                accounts: [...setDelay.accounts.slice(0, 3), { address: bogus, role: AccountRole.READONLY }],
+            }),
+            'IncorrectProgramId',
+        );
+        assert.isFalse(svm.getAccount(proposal).exists);
+    });
+
+    it('Propose rejects a wrong proposal PDA', async () => {
+        const wrongProposal = await randomAddress();
+
+        assertFailedWith(
+            await send(admin, proposeWithdrawIx(admin, wrongProposal, await randomAddress(), WITHDRAWAL_AMOUNT)),
+            'InvalidSeeds',
+        );
+        assertFailedWith(
+            await send(admin, proposeSetDelayIx(admin, wrongProposal, DELAY_SECONDS)),
+            'InvalidSeeds',
+        );
+    });
+
+    it('Execute rejects a missing destination on withdraw and rejects trailing accounts', async () => {
+        const destination = await randomAddress();
+        const withdraw = await proposeWithdrawal(destination, WITHDRAWAL_AMOUNT);
+        const delayChange = await proposeDelayChange(2n * DELAY_SECONDS);
+        const extra = { address: await randomAddress(), role: AccountRole.READONLY };
+
+        warpTo(delayChange.eta);
+        assertFailedWith(await send(admin, executeIx(withdraw.proposal)), 'NotEnoughAccountKeys');
+
+        const withdrawExec = executeIx(withdraw.proposal, destination);
+        assertFailedWith(
+            await send(admin, { ...withdrawExec, accounts: [...withdrawExec.accounts, extra] }),
+            'InvalidArgument',
+        );
+
+        const delayExec = executeIx(delayChange.proposal);
+        assertFailedWith(
+            await send(admin, { ...delayExec, accounts: [...delayExec.accounts, extra] }),
+            'InvalidArgument',
+        );
+        assert.isTrue(svm.getAccount(withdraw.proposal).exists);
+        assert.isTrue(svm.getAccount(delayChange.proposal).exists);
     });
 });

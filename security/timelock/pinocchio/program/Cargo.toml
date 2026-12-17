@@ -9,7 +9,7 @@ pinocchio-system.workspace = true
 solana-address.workspace = true
 
 [lib]
-crate-type = ["cdylib", "lib"]
+crate-type = ["cdylib"]
 
 [features]
 custom-heap = []

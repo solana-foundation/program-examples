@@ -14,10 +14,10 @@ pub fn cancel(program_id: &Address, accounts: &mut [AccountView]) -> ProgramResu
         return Err(ProgramError::MissingRequiredSignature);
     }
 
-    if Vault::load_mut(program_id, vault_account)?.admin() != admin.address().as_array() {
+    if Vault::load(program_id, vault_account)?.admin() != admin.address().as_array() {
         return Err(ProgramError::IncorrectAuthority);
     }
-    if Proposal::load_mut(program_id, proposal_account)?.vault() != vault_account.address().as_array() {
+    if Proposal::load(program_id, proposal_account)?.vault() != vault_account.address().as_array() {
         return Err(TimelockError::WrongVault.into());
     }
 

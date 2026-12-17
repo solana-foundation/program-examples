@@ -29,36 +29,32 @@ Both account types are PDAs owned by the program, so `execute` moves lamports by
 
 `state/` reads both accounts zero-copy: each is a `#[repr(C)]` struct of `u8` and byte-array fields, so it has an alignment of 1 and is cast straight from the account bytes, with no copy in or out. Numbers are stored as little-endian byte arrays and read through accessors.
 
-The vault's 59 bytes:
+The vault's 50 bytes:
 
 | Offset | Field           | Type       | Meaning                                                 |
 | ------ | --------------- | ---------- | ------------------------------------------------------- |
 | 0      | `discriminator` | `u8`       | Account type, always `1`                                |
 | 1      | `version`       | `u8`       | Layout version, `1` for this layout                     |
-| 2      | `bump`          | `u8`       | PDA bump                                                |
-| 3      | `admin`         | `[u8; 32]` | The only key that can propose or cancel                 |
-| 35     | `id`            | `u64`      | Picks this vault among the admin's vaults               |
-| 43     | `delay`         | `i64`      | Seconds between a proposal and its ETA, at most 30 days |
-| 51     | `next_proposal` | `u64`      | Index of the next proposal                              |
+| 2      | `admin`         | `[u8; 32]` | The only key that can propose or cancel                 |
+| 34     | `delay`         | `i64`      | Seconds between a proposal and its ETA, at most 30 days |
+| 42     | `next_proposal` | `u64`      | Index of the next proposal                              |
 
-The proposal's 100 bytes:
+The proposal's 91 bytes:
 
 | Offset | Field           | Type       | Meaning                                         |
 | ------ | --------------- | ---------- | ----------------------------------------------- |
 | 0      | `discriminator` | `u8`       | Account type, always `2`                        |
 | 1      | `version`       | `u8`       | Layout version, `1` for this layout             |
-| 2      | `bump`          | `u8`       | PDA bump                                        |
-| 3      | `vault`         | `[u8; 32]` | The vault this proposal acts on                 |
-| 35     | `index`         | `u64`      | The proposal's place in the vault's counter     |
-| 43     | `eta`           | `i64`      | Earliest execution time                         |
-| 51     | `kind`          | `u8`       | `0` withdrawal, `1` delay change                |
-| 52     | `amount`        | `u64`      | Withdrawal: lamports to withdraw                |
-| 60     | `destination`   | `[u8; 32]` | Withdrawal: the only account `execute` will pay |
-| 92     | `new_delay`     | `i64`      | Delay change: the delay to apply                |
+| 2      | `vault`         | `[u8; 32]` | The vault this proposal acts on                 |
+| 34     | `eta`           | `i64`      | Earliest execution time                         |
+| 42     | `kind`          | `u8`       | `0` withdrawal, `1` delay change                |
+| 43     | `amount`        | `u64`      | Withdrawal: lamports to withdraw                |
+| 51     | `destination`   | `[u8; 32]` | Withdrawal: the only account `execute` will pay |
+| 83     | `new_delay`     | `i64`      | Delay change: the delay to apply                |
 
 The fields of the other action stay zero. `Proposal::action` turns them into an `Action` enum with one variant per kind.
 
-Every load checks that the program owns the account, that its length, discriminator and version match, and that its address matches the PDA from its stored seeds. A wrong length, discriminator, version or `kind` fails with `InvalidAccountData`.
+PDA seeds are derived and verified on creation (`initialize` and `propose_*`). Neither account signs CPIs after creation, so `load` checks program ownership, exact length, non-zero discriminator and version without re-deriving the PDA (no external actor can write non-zero bytes into an account owned by this program). A wrong length, discriminator, version or `kind` fails with `InvalidAccountData`.
 
 | Instruction           | Data                  | Accounts                                                                                                      |
 | --------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -101,8 +97,10 @@ A signer or rent recipient other than the vault's admin gets the built-in `Incor
 ## Limits worth knowing
 
 - `Clock::unix_timestamp` comes from validator votes, so it can drift from wall-clock time by a small amount. Choose delays measured in hours or days, not seconds.
-- `initialize` and `propose_*` create their PDA with `CreateAccountAllowPrefund`, which still works when someone has already sent lamports to it. Plain `CreateAccount` would fail on a funded address, so anyone could block them by funding the address first. `initialize` also refuses an account that already holds data.
+- `initialize` and `propose_*` create their PDA with `CreateAccountAllowPrefund`, which still works when someone has already sent lamports to it. Plain `CreateAccount` would fail on a funded address, so anyone could block them by funding the address first. Both also refuse an account that already holds data.
 - The delay is capped at 30 days. Without a cap a huge delay makes every proposal overflow, including the `propose_set_delay` that could lower it, so the funds would be stuck for good.
+- Proposals do not expire: once the ETA passes, anyone can execute a proposal until the admin cancels it.
+- The vault's `admin` is fixed at initialization, and the vault holds native SOL only (no SPL tokens).
 - The vault's rent-exempt minimum always stays in it. This example has no instruction to close a vault.
 
 ## Run it

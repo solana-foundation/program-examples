@@ -1,6 +1,10 @@
 use core::mem::{align_of, size_of};
 
-use pinocchio::{account::RefMut, error::ProgramError, AccountView, Address, ProgramResult};
+use pinocchio::{
+    account::{Ref, RefMut},
+    error::ProgramError,
+    AccountView, Address, ProgramResult,
+};
 
 use crate::error::TimelockError;
 
@@ -8,14 +12,13 @@ use crate::error::TimelockError;
 pub struct Vault {
     discriminator: u8,
     version: u8,
-    bump: u8,
     admin: [u8; 32],
-    id: [u8; 8],
     delay: [u8; 8],
     next_proposal: [u8; 8],
 }
 
 const _: () = assert!(align_of::<Vault>() == 1);
+const _: () = assert!(size_of::<Vault>() == 50);
 
 impl Vault {
     pub const DISCRIMINATOR: u8 = 1;
@@ -35,44 +38,57 @@ impl Vault {
         Ok(())
     }
 
-    pub fn initialize(account: &mut AccountView, admin: [u8; 32], id: u64, delay: i64, bump: u8) -> ProgramResult {
+    pub fn initialize(account: &mut AccountView, admin: [u8; 32], delay: i64) -> ProgramResult {
         let mut data = account.try_borrow_mut()?;
         *Self::from_bytes_mut(&mut data)? = Self {
             discriminator: Self::DISCRIMINATOR,
             version: Self::VERSION,
-            bump,
             admin,
-            id: id.to_le_bytes(),
             delay: delay.to_le_bytes(),
             next_proposal: [0; 8],
         };
         Ok(())
     }
 
+    pub fn load<'a>(program_id: &Address, account: &'a AccountView) -> Result<Ref<'a, Self>, ProgramError> {
+        if !account.owned_by(program_id) {
+            return Err(ProgramError::InvalidAccountOwner);
+        }
+        let vault = Ref::try_map(account.try_borrow()?, Self::from_bytes).map_err(|(_, error)| error)?;
+        vault.validate()?;
+        Ok(vault)
+    }
+
     pub fn load_mut<'a>(program_id: &Address, account: &'a mut AccountView) -> Result<RefMut<'a, Self>, ProgramError> {
         if !account.owned_by(program_id) {
             return Err(ProgramError::InvalidAccountOwner);
         }
-        let address = *account.address().as_array();
         let vault = RefMut::try_map(account.try_borrow_mut()?, Self::from_bytes_mut).map_err(|(_, error)| error)?;
-        if vault.discriminator != Self::DISCRIMINATOR || vault.version != Self::VERSION {
+        vault.validate()?;
+        Ok(vault)
+    }
+
+    fn validate(&self) -> ProgramResult {
+        if self.discriminator != Self::DISCRIMINATOR || self.version != Self::VERSION {
             return Err(ProgramError::InvalidAccountData);
         }
-        let expected_address =
-            Address::create_program_address(&[Self::SEED_PREFIX, &vault.admin, &vault.id, &[vault.bump]], program_id)
-                .map_err(|_| ProgramError::InvalidSeeds)?;
-        if expected_address.as_array() != &address {
-            return Err(ProgramError::InvalidSeeds);
+        Ok(())
+    }
+
+    fn from_bytes(bytes: &[u8]) -> Result<&Self, ProgramError> {
+        if bytes.len() != Self::LEN {
+            return Err(ProgramError::InvalidAccountData);
         }
-        Ok(vault)
+        // SAFETY: the length matches and every field is a u8 or a byte array, so any bytes form a valid
+        // Vault and its alignment of 1 holds at any address.
+        Ok(unsafe { &*bytes.as_ptr().cast::<Self>() })
     }
 
     fn from_bytes_mut(bytes: &mut [u8]) -> Result<&mut Self, ProgramError> {
         if bytes.len() != Self::LEN {
             return Err(ProgramError::InvalidAccountData);
         }
-        // SAFETY: the length matches and every field is a u8 or a byte array, so any bytes form a valid
-        // Vault and its alignment of 1 holds at any address.
+        // SAFETY: as in `from_bytes`.
         Ok(unsafe { &mut *bytes.as_mut_ptr().cast::<Self>() })
     }
 

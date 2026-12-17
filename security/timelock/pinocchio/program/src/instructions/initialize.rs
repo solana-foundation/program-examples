@@ -8,12 +8,15 @@ use pinocchio_system::instructions::CreateAccountAllowPrefund;
 use crate::state::Vault;
 
 pub fn initialize(program_id: &Address, accounts: &mut [AccountView], id: u64, delay: i64) -> ProgramResult {
-    let [admin, vault_account, _system_program] = accounts else {
+    let [admin, vault_account, system_program] = accounts else {
         return Err(ProgramError::NotEnoughAccountKeys);
     };
 
     if !admin.is_signer() {
         return Err(ProgramError::MissingRequiredSignature);
+    }
+    if !pinocchio_system::check_id(system_program.address()) {
+        return Err(ProgramError::IncorrectProgramId);
     }
 
     Vault::check_delay(delay)?;
@@ -25,7 +28,7 @@ pub fn initialize(program_id: &Address, accounts: &mut [AccountView], id: u64, d
         return Err(ProgramError::InvalidSeeds);
     }
 
-    if vault_account.data_len() != 0 {
+    if !vault_account.is_data_empty() {
         return Err(ProgramError::AccountAlreadyInitialized);
     }
 
@@ -39,5 +42,5 @@ pub fn initialize(program_id: &Address, accounts: &mut [AccountView], id: u64, d
     CreateAccountAllowPrefund::with_minimum_balance(admin, vault_account, Vault::LEN as u64, program_id, None)?
         .invoke_signed(&[Signer::from(&seeds)])?;
 
-    Vault::initialize(vault_account, *admin.address().as_array(), id, delay, bump)
+    Vault::initialize(vault_account, *admin.address().as_array(), delay)
 }
