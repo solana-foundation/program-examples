@@ -1,6 +1,6 @@
 use core::mem::{align_of, size_of};
 
-use pinocchio::{account::RefMut, error::ProgramError, AccountView, Address, ProgramResult};
+use pinocchio::{account::Ref, error::ProgramError, AccountView, Address, ProgramResult};
 
 #[derive(Clone, Copy)]
 pub enum Action {
@@ -12,9 +12,7 @@ pub enum Action {
 pub struct Proposal {
     discriminator: u8,
     version: u8,
-    bump: u8,
     vault: [u8; 32],
-    index: [u8; 8],
     eta: [u8; 8],
     kind: u8,
     amount: [u8; 8],
@@ -23,6 +21,7 @@ pub struct Proposal {
 }
 
 const _: () = assert!(align_of::<Proposal>() == 1);
+const _: () = assert!(size_of::<Proposal>() == 91);
 
 impl Proposal {
     pub const DISCRIMINATOR: u8 = 2;
@@ -37,14 +36,7 @@ impl Proposal {
 
     const SET_DELAY: u8 = 1;
 
-    pub fn initialize(
-        account: &mut AccountView,
-        vault: [u8; 32],
-        index: u64,
-        bump: u8,
-        eta: i64,
-        action: Action,
-    ) -> ProgramResult {
+    pub fn initialize(account: &mut AccountView, vault: [u8; 32], eta: i64, action: Action) -> ProgramResult {
         let mut data = account.try_borrow_mut()?;
         let (kind, amount, destination, new_delay) = match action {
             Action::Withdraw { amount, destination } => (Self::WITHDRAW, amount.to_le_bytes(), destination, [0; 8]),
@@ -53,9 +45,7 @@ impl Proposal {
         *Self::from_bytes_mut(&mut data)? = Self {
             discriminator: Self::DISCRIMINATOR,
             version: Self::VERSION,
-            bump,
             vault,
-            index: index.to_le_bytes(),
             eta: eta.to_le_bytes(),
             kind,
             amount,
@@ -65,22 +55,13 @@ impl Proposal {
         Ok(())
     }
 
-    pub fn load_mut<'a>(program_id: &Address, account: &'a mut AccountView) -> Result<RefMut<'a, Self>, ProgramError> {
+    pub fn load<'a>(program_id: &Address, account: &'a AccountView) -> Result<Ref<'a, Self>, ProgramError> {
         if !account.owned_by(program_id) {
             return Err(ProgramError::InvalidAccountOwner);
         }
-        let address = *account.address().as_array();
-        let proposal = RefMut::try_map(account.try_borrow_mut()?, Self::from_bytes_mut).map_err(|(_, error)| error)?;
+        let proposal = Ref::try_map(account.try_borrow()?, Self::from_bytes).map_err(|(_, error)| error)?;
         if proposal.discriminator != Self::DISCRIMINATOR || proposal.version != Self::VERSION {
             return Err(ProgramError::InvalidAccountData);
-        }
-        let expected_address = Address::create_program_address(
-            &[Self::SEED_PREFIX, &proposal.vault, &proposal.index, &[proposal.bump]],
-            program_id,
-        )
-        .map_err(|_| ProgramError::InvalidSeeds)?;
-        if expected_address.as_array() != &address {
-            return Err(ProgramError::InvalidSeeds);
         }
         Ok(proposal)
     }
@@ -89,16 +70,23 @@ impl Proposal {
         let recipient_lamports =
             recipient.lamports().checked_add(account.lamports()).ok_or(ProgramError::ArithmeticOverflow)?;
         recipient.set_lamports(recipient_lamports);
-        account.set_lamports(0);
         account.close()
+    }
+
+    fn from_bytes(bytes: &[u8]) -> Result<&Self, ProgramError> {
+        if bytes.len() != Self::LEN {
+            return Err(ProgramError::InvalidAccountData);
+        }
+        // SAFETY: the length matches and every field is a u8 or a byte array, so any bytes form a valid
+        // Proposal and its alignment of 1 holds at any address.
+        Ok(unsafe { &*bytes.as_ptr().cast::<Self>() })
     }
 
     fn from_bytes_mut(bytes: &mut [u8]) -> Result<&mut Self, ProgramError> {
         if bytes.len() != Self::LEN {
             return Err(ProgramError::InvalidAccountData);
         }
-        // SAFETY: the length matches and every field is a u8 or a byte array, so any bytes form a valid
-        // Proposal and its alignment of 1 holds at any address.
+        // SAFETY: as in `from_bytes`.
         Ok(unsafe { &mut *bytes.as_mut_ptr().cast::<Self>() })
     }
 

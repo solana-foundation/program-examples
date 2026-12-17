@@ -5,7 +5,8 @@ pub mod instructions;
 pub mod processor;
 pub mod state;
 
-use pinocchio::{entrypoint, nostd_panic_handler};
+use pinocchio::{no_allocator, nostd_panic_handler, program_entrypoint};
 
-entrypoint!(processor::process_instruction);
+program_entrypoint!(processor::process_instruction, 6);
+no_allocator!();
 nostd_panic_handler!();

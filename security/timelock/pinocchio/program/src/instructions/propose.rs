@@ -12,28 +12,20 @@ use crate::{
 };
 
 pub fn propose_withdraw(program_id: &Address, accounts: &mut [AccountView], amount: u64) -> ProgramResult {
-    let [admin, vault_account, proposal_account, destination, _system_program] = accounts else {
+    let [admin, vault_account, proposal_account, destination, system_program] = accounts else {
         return Err(ProgramError::NotEnoughAccountKeys);
     };
 
-    if amount == 0 {
-        return Err(TimelockError::InvalidAmount.into());
-    }
-    if destination.address() == vault_account.address() || destination.address() == proposal_account.address() {
-        return Err(TimelockError::InvalidDestination.into());
-    }
-
     let action = Action::Withdraw { amount, destination: *destination.address().as_array() };
-    propose(program_id, admin, vault_account, proposal_account, action)
+    propose(program_id, admin, vault_account, proposal_account, system_program, action)
 }
 
 pub fn propose_set_delay(program_id: &Address, accounts: &mut [AccountView], delay: i64) -> ProgramResult {
-    let [admin, vault_account, proposal_account, _system_program] = accounts else {
+    let [admin, vault_account, proposal_account, system_program] = accounts else {
         return Err(ProgramError::NotEnoughAccountKeys);
     };
 
-    Vault::check_delay(delay)?;
-    propose(program_id, admin, vault_account, proposal_account, Action::SetDelay { delay })
+    propose(program_id, admin, vault_account, proposal_account, system_program, Action::SetDelay { delay })
 }
 
 fn propose(
@@ -41,10 +33,26 @@ fn propose(
     admin: &AccountView,
     vault_account: &mut AccountView,
     proposal_account: &mut AccountView,
+    system_program: &AccountView,
     action: Action,
 ) -> ProgramResult {
     if !admin.is_signer() {
         return Err(ProgramError::MissingRequiredSignature);
+    }
+    if !pinocchio_system::check_id(system_program.address()) {
+        return Err(ProgramError::IncorrectProgramId);
+    }
+    match &action {
+        Action::Withdraw { amount, destination } => {
+            if *amount == 0 {
+                return Err(TimelockError::InvalidAmount.into());
+            }
+            if destination == vault_account.address().as_array() || destination == proposal_account.address().as_array()
+            {
+                return Err(TimelockError::InvalidDestination.into());
+            }
+        }
+        Action::SetDelay { delay } => Vault::check_delay(*delay)?,
     }
 
     let vault_address = *vault_account.address().as_array();
@@ -63,6 +71,9 @@ fn propose(
     if proposal_account.address() != &expected_address {
         return Err(ProgramError::InvalidSeeds);
     }
+    if !proposal_account.is_data_empty() {
+        return Err(ProgramError::AccountAlreadyInitialized);
+    }
 
     let bump_bytes = [bump];
     let seeds = [
@@ -74,5 +85,5 @@ fn propose(
     CreateAccountAllowPrefund::with_minimum_balance(admin, proposal_account, Proposal::LEN as u64, program_id, None)?
         .invoke_signed(&[Signer::from(&seeds)])?;
 
-    Proposal::initialize(proposal_account, vault_address, index, bump, eta, action)
+    Proposal::initialize(proposal_account, vault_address, eta, action)
 }
