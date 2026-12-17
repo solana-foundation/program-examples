@@ -44,19 +44,19 @@ fn propose(
         return Err(ProgramError::MissingRequiredSignature);
     }
 
-    let mut timelock = Timelock::load(program_id, timelock_account)?;
-    if &timelock.admin != admin.address().as_array() {
+    let mut timelock = Timelock::load_mut(program_id, timelock_account)?;
+    if timelock.admin() != admin.address().as_array() {
         return Err(ProgramError::IncorrectAuthority);
     }
-    if timelock.pending.is_some() {
+    if timelock.pending()?.is_some() {
         return Err(TimelockError::AlreadyPending.into());
     }
 
     let eta = Clock::get()?
         .unix_timestamp
-        .checked_add(timelock.delay)
+        .checked_add(timelock.delay())
         .filter(|eta| *eta > 0)
         .ok_or(ProgramError::ArithmeticOverflow)?;
-    timelock.pending = Some(Pending { eta, action });
-    timelock.serialize(&mut timelock_account.try_borrow_mut()?)
+    timelock.set_pending(Some(Pending { eta, action }));
+    Ok(())
 }

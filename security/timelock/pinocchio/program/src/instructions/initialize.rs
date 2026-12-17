@@ -39,6 +39,5 @@ pub fn initialize(program_id: &Address, accounts: &mut [AccountView], id: u64, d
     CreateAccountAllowPrefund::with_minimum_balance(admin, timelock_account, Timelock::LEN as u64, program_id, None)?
         .invoke_signed(&[Signer::from(&seeds)])?;
 
-    let timelock = Timelock { admin: *admin.address().as_array(), id, delay, pending: None, bump };
-    timelock.serialize(&mut timelock_account.try_borrow_mut()?)
+    Timelock::initialize(timelock_account, *admin.address().as_array(), id, delay, bump)
 }

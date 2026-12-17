@@ -11,10 +11,11 @@ pub fn cancel(program_id: &Address, accounts: &mut [AccountView]) -> ProgramResu
         return Err(ProgramError::MissingRequiredSignature);
     }
 
-    let mut timelock = Timelock::load(program_id, timelock_account)?;
-    if &timelock.admin != admin.address().as_array() {
+    let mut timelock = Timelock::load_mut(program_id, timelock_account)?;
+    if timelock.admin() != admin.address().as_array() {
         return Err(ProgramError::IncorrectAuthority);
     }
-    timelock.pending.take().ok_or(TimelockError::NoPending)?;
-    timelock.serialize(&mut timelock_account.try_borrow_mut()?)
+    timelock.pending()?.ok_or(TimelockError::NoPending)?;
+    timelock.set_pending(None);
+    Ok(())
 }

@@ -16,24 +16,23 @@ This example has two kinds of sensitive action: a SOL withdrawal from a vault ac
 
 ## Accounts
 
-The timelock account is a PDA derived from `[b"timelock", admin, id]`, with `id` as 8 little-endian bytes. The program owns it, so `execute` moves lamports by editing balances directly, without a System Program CPI. Its 98 bytes are laid out little-endian:
+The timelock account is a PDA derived from `[b"timelock", admin, id]`, with `id` as 8 little-endian bytes. The program owns it, so `execute` moves lamports by editing balances directly, without a System Program CPI. `state.rs` reads it zero-copy: `Timelock` is a `#[repr(C)]` struct of `u8` and byte-array fields, so it has an alignment of 1 and is cast straight from the account bytes, with no copy in or out. Numbers are stored as little-endian byte arrays and read through accessors. Its 108 bytes are laid out as:
 
-| Offset | Field     | Type       | Meaning                                                  |
-| ------ | --------- | ---------- | -------------------------------------------------------- |
-| 0      | `admin`   | `[u8; 32]` | The only key that can propose or cancel                  |
-| 32     | `id`      | `u64`      | Picks this timelock among the admin's timelocks          |
-| 40     | `delay`   | `i64`      | Seconds between a proposal and its ETA, at most 30 days  |
-| 48     | `eta`     | `i64`      | Earliest execution time, `0` when no proposal is pending |
-| 56     | `kind`    | `u8`       | `0` withdrawal, `1` delay change                         |
-| 57     | `payload` | `[u8; 40]` | The fields of the pending action, see below              |
-| 97     | `bump`    | `u8`       | PDA bump                                                 |
+| Offset | Field           | Type       | Meaning                                                  |
+| ------ | --------------- | ---------- | -------------------------------------------------------- |
+| 0      | `discriminator` | `u8`       | Account type, always `1`                                 |
+| 1      | `version`       | `u8`       | Layout version, `1` for this layout                      |
+| 2      | `bump`          | `u8`       | PDA bump                                                 |
+| 3      | `admin`         | `[u8; 32]` | The only key that can propose or cancel                  |
+| 35     | `id`            | `u64`      | Picks this timelock among the admin's timelocks          |
+| 43     | `delay`         | `i64`      | Seconds between a proposal and its ETA, at most 30 days  |
+| 51     | `eta`           | `i64`      | Earliest execution time, `0` when no proposal is pending |
+| 59     | `kind`          | `u8`       | `0` withdrawal, `1` delay change                         |
+| 60     | `amount`        | `u64`      | Withdrawal: lamports to withdraw                         |
+| 68     | `destination`   | `[u8; 32]` | Withdrawal: the only account `execute` will pay          |
+| 100    | `new_delay`     | `i64`      | Delay change: the delay to apply                         |
 
-| `kind` | Action       | Payload                                                                   |
-| ------ | ------------ | ------------------------------------------------------------------------- |
-| `0`    | Withdrawal   | `amount: u64` at 57, `destination: [u8; 32]` at 65, the only account paid |
-| `1`    | Delay change | `delay: i64` at 57, the rest zero                                         |
-
-`state.rs` reads the pending fields as `Option<Pending>`, whose `action` is an `Action` enum with one variant per kind, so `execute` and `cancel` never compare `eta` to zero themselves. An unknown `kind` fails with `InvalidAccountData`. Proposing refuses an ETA of zero or less so that it can never be written by accident.
+The fields of the action that is not pending stay zero. `Timelock::pending` turns the pending fields into `Option<Pending>`, whose `action` is an `Action` enum with one variant per kind, so `execute` and `cancel` never compare `eta` to zero themselves. An unknown `kind`, discriminator or version fails with `InvalidAccountData`. Proposing refuses an ETA of zero or less so that it can never be written by accident.
 
 | Instruction           | Data                  | Accounts                                                                   |
 | --------------------- | --------------------- | -------------------------------------------------------------------------- |
@@ -43,7 +42,7 @@ The timelock account is a PDA derived from `[b"timelock", admin, id]`, with `id`
 | `3` cancel            | none                  | admin `[signer]`, timelock `[writable]`                                    |
 | `4` propose_set_delay | `delay: i64`          | admin `[signer]`, timelock `[writable]`                                    |
 
-Every instruction after `initialize` checks that the program owns the timelock account and that its address matches the PDA from the stored admin, id and bump.
+Every instruction after `initialize` checks that the program owns the timelock account, that its discriminator and version match, and that its address matches the PDA from the stored admin, id and bump.
 
 ## Why `execute` needs no signature
 
