@@ -116,16 +116,15 @@ impl Bucket {
 
 /// Zero-copy SPL Token rate-limited vault with two inline token buckets.
 ///
-/// Layout (181 bytes, align 1):
-///    0..1    discriminator: u8
-///    1..2    version:       u8
-///    2..3    bump:          u8
-///    3..11   id:            u64 (LE)
-///   11..43   admin:         [u8; 32]
-///   43..75   mint:          [u8; 32]
-///   75..107  token_account: [u8; 32]
-///  107..115  last_ts:       i64 (LE)
-///  115..181  buckets:       [Bucket; 2]
+/// Layout (149 bytes, align 1):
+///    0..1   discriminator: u8
+///    1..2   version:       u8
+///    2..3   bump:          u8
+///    3..11  id:            u64 (LE)
+///   11..43  admin:         [u8; 32]
+///   43..75  mint:          [u8; 32]
+///   75..83  last_update:   i64 (LE)
+///   83..149 buckets:       [Bucket; 2]
 #[repr(C)]
 pub struct Vault {
     discriminator: u8,
@@ -134,8 +133,7 @@ pub struct Vault {
     id: [u8; 8],
     admin: [u8; 32],
     mint: [u8; 32],
-    token_account: [u8; 32],
-    last_ts: [u8; 8],
+    last_update: [u8; 8],
     buckets: [Bucket; BUCKET_COUNT],
 }
 
@@ -148,7 +146,7 @@ impl Vault {
     pub const SEED_PREFIX: &'static [u8] = b"vault";
     pub const DISCRIMINATOR: u8 = 1;
     pub const VERSION: u8 = 1;
-    pub const LEN: usize = 181;
+    pub const LEN: usize = 149;
 
     pub fn check_limits(limits: &[BucketLimit; BUCKET_COUNT]) -> ProgramResult {
         for &limit in limits {
@@ -190,14 +188,12 @@ impl Vault {
         .map_err(|(_, e)| e)
     }
 
-    #[allow(clippy::too_many_arguments)]
     pub fn init(
         &mut self,
         bump: u8,
         id: u64,
         admin: [u8; 32],
         mint: [u8; 32],
-        token_account: [u8; 32],
         limits: &[BucketLimit; BUCKET_COUNT],
         now: i64,
     ) {
@@ -207,8 +203,7 @@ impl Vault {
         self.id = id.to_le_bytes();
         self.admin = admin;
         self.mint = mint;
-        self.token_account = token_account;
-        self.last_ts = now.to_le_bytes();
+        self.last_update = now.to_le_bytes();
         for (bucket, &limit) in self.buckets.iter_mut().zip(limits.iter()) {
             bucket.init(limit);
         }
@@ -226,24 +221,24 @@ impl Vault {
         &self.admin
     }
 
-    pub fn token_account(&self) -> &[u8; 32] {
-        &self.token_account
+    pub fn mint(&self) -> &[u8; 32] {
+        &self.mint
     }
 
-    pub fn last_ts(&self) -> i64 {
-        i64::from_le_bytes(self.last_ts)
+    pub fn last_update(&self) -> i64 {
+        i64::from_le_bytes(self.last_update)
     }
 
     fn refill_all(&mut self, now: i64) {
-        let last_ts = self.last_ts();
-        if now <= last_ts {
+        let last_update = self.last_update();
+        if now <= last_update {
             return;
         }
-        let elapsed = now.abs_diff(last_ts);
+        let elapsed = now.abs_diff(last_update);
         for bucket in &mut self.buckets {
             bucket.refill(elapsed);
         }
-        self.last_ts = now.to_le_bytes();
+        self.last_update = now.to_le_bytes();
     }
 
     /// Refills every bucket to `now`, verifies every bucket can cover its cost

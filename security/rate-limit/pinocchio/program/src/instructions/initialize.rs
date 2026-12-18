@@ -79,7 +79,6 @@ pub fn initialize(
         id,
         *admin.address().as_array(),
         *mint.address().as_array(),
-        *vault_token_account.address().as_array(),
         &limits,
         now,
     );

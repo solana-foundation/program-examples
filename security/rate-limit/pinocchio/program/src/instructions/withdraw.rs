@@ -4,7 +4,7 @@ use pinocchio::{
     sysvars::{clock::Clock, Sysvar},
     AccountView, Address, ProgramResult,
 };
-use pinocchio_token::instructions::Transfer;
+use pinocchio_token::{instructions::Transfer, state::Account as TokenAccount};
 
 use crate::{error::RateLimitError, state::Vault};
 
@@ -30,13 +30,17 @@ pub fn withdraw(program_id: &Address, accounts: &mut [AccountView], amount: u64)
         return Err(RateLimitError::InvalidDestination.into());
     }
 
+    let vault_address = *vault_account.address();
     let (id_bytes, bump_bytes) = {
         let mut vault = Vault::load_mut(program_id, vault_account)?;
         if vault.admin() != admin.address().as_array() {
             return Err(ProgramError::IncorrectAuthority);
         }
-        if vault.token_account() != vault_token_account.address().as_array() {
-            return Err(ProgramError::InvalidAccountData);
+        {
+            let token = TokenAccount::from_account_view(vault_token_account)?;
+            if token.mint().as_array() != vault.mint() || token.owner() != &vault_address {
+                return Err(ProgramError::InvalidAccountData);
+            }
         }
 
         vault.consume(Clock::get()?.unix_timestamp, amount)?;

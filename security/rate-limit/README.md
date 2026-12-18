@@ -14,15 +14,15 @@ This example guards a vault of SPL tokens.
 
 The vault PDA owns its SPL Token ATA and signs `Transfer` CPIs out of it. Storing both buckets inline in the single `Vault` account guarantees every withdrawal enforces every limit — a caller cannot omit a bucket.
 
-| Account | Seeds                   | Holds                                                    |
-| ------- | ----------------------- | -------------------------------------------------------- |
-| Vault   | `[b"vault", admin, id]` | Admin, mint, vault ATA address, `last_ts`, `[Bucket; 2]` |
+| Account | Seeds                   | Holds                                     |
+| ------- | ----------------------- | ----------------------------------------- |
+| Vault   | `[b"vault", admin, id]` | Admin, mint, `last_update`, `[Bucket; 2]` |
 
 `id` is 8 little-endian bytes.
 
 `state.rs` reads the vault zero-copy: `Vault` and `Bucket` are `#[repr(C)]` structs of `u8` and byte-array fields, so both have alignment 1 and cast straight from the account bytes with no copy in or out.
 
-The vault's 181 bytes:
+The vault's 149 bytes:
 
 | Offset | Field           | Type          | Meaning                                                   |
 | ------ | --------------- | ------------- | --------------------------------------------------------- |
@@ -32,9 +32,8 @@ The vault's 181 bytes:
 | 3      | `id`            | `u64`         | Per-admin vault id                                        |
 | 11     | `admin`         | `[u8; 32]`    | The only key allowed to withdraw                          |
 | 43     | `mint`          | `[u8; 32]`    | SPL Token mint guarded by this vault                      |
-| 75     | `token_account` | `[u8; 32]`    | Vault's canonical ATA for `mint`                          |
-| 107    | `last_ts`       | `i64`         | `Clock::unix_timestamp` of the last refill                |
-| 115    | `buckets`       | `[Bucket; 2]` | Two inline 33-byte rate-limit buckets                     |
+| 75     | `last_update`   | `i64`         | `Clock::unix_timestamp` of the last refill                |
+| 83     | `buckets`       | `[Bucket; 2]` | Two inline 33-byte rate-limit buckets                     |
 
 Each 33-byte `Bucket`:
 
@@ -46,7 +45,7 @@ Each 33-byte `Bucket`:
 | 17     | `available`   | `u64` | Units currently available                                |
 | 25     | `carry`       | `u64` | Refill remainder (`capacity * elapsed % window_secs`)    |
 
-`load_mut` checks program ownership, exact length, discriminator, and version. `withdraw` also checks that `vault_token_account` matches the stored `token_account` address before signing the CPI.
+`load_mut` checks program ownership, exact length, discriminator, and version. `withdraw` validates `vault_token_account` via `pinocchio_token::state::Account::from_account_view` and checks that its `mint` matches the vault's `mint` and its `owner` is the vault PDA before signing the CPI.
 
 | Instruction    | Data                                                                        | Accounts                                                                                                                              |
 | -------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -55,14 +54,14 @@ Each 33-byte `Bucket`:
 
 ## How the token buckets refill
 
-On every `withdraw`, `Vault::refill_all` computes `elapsed = now - last_ts` once and refills each bucket in `u128` via `accrued = capacity * elapsed + carry`. Because `capacity`, `elapsed`, and `carry` are `u64` values (with `carry < window_secs`), the math never overflows `u128`.
+On every `withdraw`, `Vault::refill_all` computes `elapsed = now - last_update` once and refills each bucket in `u128` via `accrued = capacity * elapsed + carry`. Because `capacity`, `elapsed`, and `carry` are `u64` values (with `carry < window_secs`), the math never overflows `u128`.
 
 - `accrued / window_secs` whole units are added to `available`.
 - `accrued % window_secs` is saved in `carry`, so frequent withdrawals do not lose fractional refills to integer truncation.
 - If a bucket reaches `capacity`, `available` caps at `capacity` and `carry` resets to `0`.
-- If `Clock::unix_timestamp <= last_ts`, the refill is a no-op.
+- If `Clock::unix_timestamp <= last_update`, the refill is a no-op.
 
-Refills are computed lazily on `withdraw`, so no crank is needed. To compute the live maximum withdrawal off-chain without sending a transaction, read the vault, its ATA balance, and the `Clock` sysvar, compute each bucket's live allowance `min(capacity, available + (capacity * max(0, clock_ts - last_ts) + carry) / window_secs)`, return `0` if any `Count` bucket is `0`, and otherwise take the minimum of all `Amount` buckets and the vault ATA's token balance.
+Refills are computed lazily on `withdraw`, so no crank is needed. To compute the live maximum withdrawal off-chain without sending a transaction, read the vault, its ATA balance, and the `Clock` sysvar, compute each bucket's live allowance `min(capacity, available + (capacity * max(0, clock_ts - last_update) + carry) / window_secs)`, return `0` if any `Count` bucket is `0`, and otherwise take the minimum of all `Amount` buckets and the vault ATA's token balance.
 
 ## Errors
 

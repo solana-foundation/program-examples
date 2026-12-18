@@ -36,7 +36,7 @@ import { FailedTransactionMetadata, LiteSVM, type TransactionMetadata } from 'li
 
 const PROGRAM_SO = 'tests/fixtures/rate_limit_pinocchio_program.so';
 
-const VAULT_ACCOUNT_SIZE = 181n;
+const VAULT_ACCOUNT_SIZE = 149n;
 const LAMPORTS_PER_SOL = 1_000_000_000n;
 const TOKEN_UNIT = 1_000_000n; // 6 decimals
 const BURST_CAP = 100n * TOKEN_UNIT;
@@ -81,8 +81,7 @@ const vaultCodec = getStructCodec([
     ['id', getU64Codec()],
     ['admin', getAddressCodec()],
     ['mint', getAddressCodec()],
-    ['tokenAccount', getAddressCodec()],
-    ['lastTs', getI64Codec()],
+    ['lastUpdate', getI64Codec()],
     ['buckets', getArrayCodec(bucketCodec, { size: 2 })],
 ]);
 
@@ -336,8 +335,7 @@ describe('Rate limit (Pinocchio)', () => {
         assert.equal(state.id, 0n);
         assert.equal(state.admin, admin.address);
         assert.equal(state.mint, mint);
-        assert.equal(state.tokenAccount, vaultAta);
-        assert.equal(state.lastTs, START_TS);
+        assert.equal(state.lastUpdate, START_TS);
         assert.deepEqual(state.buckets, [
             { kind: BucketKind.Amount, capacity: BURST_CAP, windowSecs: BURST_WINDOW, available: BURST_CAP, carry: 0n },
             { kind: BucketKind.Amount, capacity: DAILY_CAP, windowSecs: DAILY_WINDOW, available: DAILY_CAP, carry: 0n },
@@ -593,10 +591,10 @@ describe('Rate limit (Pinocchio)', () => {
         assert.equal(state.buckets[1].available, DAILY_CAP - BURST_CAP);
         assert.equal(state.buckets[1].carry, 0n);
 
-        const tsBefore = state.lastTs;
+        const tsBefore = state.lastUpdate;
         warpTo(tsBefore - 100n);
         assertRateLimitError(await send(feePayer, withdrawIx(admin, dest, 1n)), RateLimitError.RateLimited);
-        assert.equal(readVault().lastTs, tsBefore);
+        assert.equal(readVault().lastUpdate, tsBefore);
     });
 
     it('Handles u64::MAX capacity and huge elapsed time without overflow', async () => {
@@ -634,9 +632,17 @@ describe('Rate limit (Pinocchio)', () => {
         // Passing another vault's ATA is rejected.
         assertFailedWith(await send(feePayer, withdrawIx(admin, dest, 1n, vault, smallAta)), 'InvalidAccountData');
 
-        // Destination ATA for a different mint is rejected by SPL Token (MintMismatch = custom error 3).
+        // A token account for a different mint owned by this vault PDA is also rejected.
         const otherMint = await createMint();
+        const wrongMintVaultAta = await createTokenAccount(vault, otherMint);
+        await mintTo(wrongMintVaultAta, 10n * TOKEN_UNIT, otherMint);
         const wrongMintDest = await createTokenAccount(await randomAddress(), otherMint);
+        assertFailedWith(
+            await send(feePayer, withdrawIx(admin, wrongMintDest, 1n, vault, wrongMintVaultAta)),
+            'InvalidAccountData',
+        );
+
+        // Destination ATA for a different mint is rejected by SPL Token (MintMismatch = custom error 3).
         assertFailedWith(
             await send(feePayer, withdrawIx(admin, wrongMintDest, 1n)),
             'InstructionErrorCustom { code: 3 }',
@@ -729,7 +735,7 @@ describe('Rate limit (Pinocchio)', () => {
         const original = svm.getAccount(vault);
         assert(original.exists);
 
-        for (const offset of [0, 1, 115, 148]) {
+        for (const offset of [0, 1, 83, 116]) {
             overwriteByte(vault, offset, 9);
             assertFailedWith(await send(feePayer, withdrawIx(admin, dest, 1n)), 'InvalidAccountData');
             svm.setAccount(original);
