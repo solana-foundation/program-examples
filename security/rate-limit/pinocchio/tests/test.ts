@@ -247,17 +247,6 @@ describe('Rate limit (Pinocchio)', () => {
         };
     }
 
-    function setLimitsIx(signer: KeyPairSigner, limits: BucketLimits, vaultAddress: Address = vault) {
-        return {
-            programAddress: programId,
-            accounts: [
-                { address: signer.address, role: AccountRole.READONLY_SIGNER as const, signer },
-                { address: vaultAddress, role: AccountRole.WRITABLE },
-            ],
-            data: Uint8Array.of(2, ...encodeLimits(limits)),
-        };
-    }
-
     function withoutAdminSignature<T extends { accounts: readonly { address: Address }[] }>(instruction: T) {
         const [adminMeta, ...rest] = instruction.accounts;
         return { ...instruction, accounts: [{ address: adminMeta.address, role: AccountRole.WRITABLE }, ...rest] };
@@ -546,68 +535,6 @@ describe('Rate limit (Pinocchio)', () => {
         assert.equal(readVault(hugeVault).buckets[1].available, maxU64 - TOKEN_UNIT);
     });
 
-    it('set_limits refills both buckets under old limits, clamps on lower capacity, resets carry, and rejects zero', async () => {
-        const dest = await createTokenAccount(await randomAddress());
-        assertSucceeded(await send(feePayer, withdrawIx(admin, dest, BURST_CAP)));
-
-        // Advance 31s so bucket 0 has nonzero carry (100_000_000 * 31 % 60 = 40) and bucket 1 partially refills.
-        warpBy(31n);
-        const expected0 = (BURST_CAP * 31n) / BURST_WINDOW;
-        const expected1 = DAILY_CAP - BURST_CAP + (DAILY_CAP * 31n) / DAILY_WINDOW;
-
-        assertSucceeded(
-            await send(
-                feePayer,
-                setLimitsIx(admin, [
-                    [2n * BURST_CAP, BURST_WINDOW],
-                    [2n * DAILY_CAP, DAILY_WINDOW],
-                ]),
-            ),
-        );
-        let state = readVault();
-        assert.equal(state.buckets[0].available, expected0);
-        assert.equal(state.buckets[0].carry, 0n);
-        assert.equal(state.buckets[1].available, expected1);
-        assert.equal(state.buckets[1].carry, 0n);
-
-        // Lowering capacity clamps available on both buckets.
-        const low0 = 10n * TOKEN_UNIT;
-        const low1 = 25n * TOKEN_UNIT;
-        assertSucceeded(
-            await send(
-                feePayer,
-                setLimitsIx(admin, [
-                    [low0, BURST_WINDOW],
-                    [low1, DAILY_WINDOW],
-                ]),
-            ),
-        );
-        state = readVault();
-        assert.equal(state.buckets[0].available, low0);
-        assert.equal(state.buckets[1].available, low1);
-        assertRateLimitError(await send(feePayer, withdrawIx(admin, dest, low0 + 1n)), RateLimitError.RateLimited);
-
-        // Idle period followed by raising capacity does not retroactively fill.
-        warpBy(DAILY_WINDOW);
-        assertSucceeded(await send(feePayer, setLimitsIx(admin, DEFAULT_LIMITS)));
-        state = readVault();
-        assert.equal(state.buckets[0].available, low0);
-        assert.equal(state.buckets[1].available, low1);
-        assert.equal(state.lastTs, svm.getClock().unixTimestamp);
-
-        assertRateLimitError(
-            await send(
-                feePayer,
-                setLimitsIx(admin, [
-                    [BURST_CAP, BURST_WINDOW],
-                    [0n, DAILY_WINDOW],
-                ]),
-            ),
-            RateLimitError.InvalidLimits,
-        );
-        assert.deepEqual(readVault(), state);
-    });
-
     it('Allows draining SPL tokens down to 0 and rejects over-balance, wrong vault ATA, wrong mint, or wrong token program', async () => {
         const deposit = 40n * TOKEN_UNIT;
         const { vaultAddress: smallVault, ata: smallAta } = await initializeFundedVault(1n, deposit);
@@ -647,7 +574,7 @@ describe('Rate limit (Pinocchio)', () => {
         );
     });
 
-    it('Rejects withdraw and set_limits without admin signature or from wrong authority', async () => {
+    it('Rejects withdraw without admin signature or from wrong authority', async () => {
         const impostor = await fundedSigner();
         const dest = await createTokenAccount(await randomAddress());
         const before = readVault();
@@ -655,11 +582,6 @@ describe('Rate limit (Pinocchio)', () => {
         assertFailedWith(await send(feePayer, withdrawIx(impostor, dest, 1n)), 'IncorrectAuthority');
         assertFailedWith(
             await send(feePayer, withoutAdminSignature(withdrawIx(admin, dest, 1n))),
-            'MissingRequiredSignature',
-        );
-        assertFailedWith(await send(feePayer, setLimitsIx(impostor, DEFAULT_LIMITS)), 'IncorrectAuthority');
-        assertFailedWith(
-            await send(feePayer, withoutAdminSignature(setLimitsIx(admin, DEFAULT_LIMITS))),
             'MissingRequiredSignature',
         );
         assert.deepEqual(readVault(), before);
@@ -715,17 +637,12 @@ describe('Rate limit (Pinocchio)', () => {
             await send(feePayer, withdrawIx(admin, dest, 1n, fakeVault.address, vaultAta)),
             'InvalidAccountData',
         );
-        assertFailedWith(
-            await send(feePayer, setLimitsIx(admin, DEFAULT_LIMITS, fakeVault.address)),
-            'InvalidAccountData',
-        );
 
         const systemOwned = await randomAddress();
         assertFailedWith(
             await send(feePayer, withdrawIx(admin, dest, 1n, systemOwned, vaultAta)),
             'InvalidAccountOwner',
         );
-        assertFailedWith(await send(feePayer, setLimitsIx(admin, DEFAULT_LIMITS, systemOwned)), 'InvalidAccountOwner');
     });
 
     it('Rejects wrong discriminator, wrong version, and wrong account size', async () => {
@@ -736,7 +653,6 @@ describe('Rate limit (Pinocchio)', () => {
         for (const offset of [0, 1]) {
             overwriteByte(vault, offset, 9);
             assertFailedWith(await send(feePayer, withdrawIx(admin, dest, 1n)), 'InvalidAccountData');
-            assertFailedWith(await send(feePayer, setLimitsIx(admin, DEFAULT_LIMITS)), 'InvalidAccountData');
             svm.setAccount(original);
         }
 
@@ -746,7 +662,6 @@ describe('Rate limit (Pinocchio)', () => {
         ] as const) {
             svm.setAccount({ ...original, data, space });
             assertFailedWith(await send(feePayer, withdrawIx(admin, dest, 1n)), 'InvalidAccountData');
-            assertFailedWith(await send(feePayer, setLimitsIx(admin, DEFAULT_LIMITS)), 'InvalidAccountData');
         }
         svm.setAccount(original);
     });
@@ -757,17 +672,15 @@ describe('Rate limit (Pinocchio)', () => {
 
         const init = initializeIx(otherAdmin, otherVault, otherAta);
         const wd = withdrawIx(admin, dest, 1n);
-        const limits = setLimitsIx(admin, DEFAULT_LIMITS);
 
         for (const instruction of [
             { ...init, data: Uint8Array.of() },
+            { ...init, data: Uint8Array.of(2) },
             { ...init, data: Uint8Array.of(99) },
             { ...init, data: init.data.subarray(0, init.data.length - 1) },
             { ...init, data: Uint8Array.of(...init.data, 0) },
             { ...wd, data: wd.data.subarray(0, wd.data.length - 1) },
             { ...wd, data: Uint8Array.of(...wd.data, 0) },
-            { ...limits, data: limits.data.subarray(0, limits.data.length - 1) },
-            { ...limits, data: Uint8Array.of(...limits.data, 0) },
         ]) {
             assertFailedWith(await send(feePayer, instruction), 'InvalidInstructionData');
         }
@@ -782,9 +695,8 @@ describe('Rate limit (Pinocchio)', () => {
 
         const init = initializeIx(otherAdmin, otherVault, otherAta);
         const wd = withdrawIx(admin, dest, 1n);
-        const limits = setLimitsIx(admin, DEFAULT_LIMITS);
 
-        for (const instruction of [init, wd, limits]) {
+        for (const instruction of [init, wd]) {
             assertFailedWith(
                 await send(feePayer, { ...instruction, accounts: instruction.accounts.slice(0, -1) }),
                 'NotEnoughAccountKeys',

@@ -7,7 +7,6 @@ use crate::{
 
 const INITIALIZE: u8 = 0;
 const WITHDRAW: u8 = 1;
-const SET_LIMITS: u8 = 2;
 
 const LIMITS_DATA_LEN: usize = BUCKET_COUNT * 16;
 
@@ -47,10 +46,6 @@ pub fn process_instruction(
             }
             let amount = read_u64(rest);
             instructions::withdraw(program_id, accounts, amount)
-        }
-        SET_LIMITS => {
-            let limits = parse_limits(rest)?;
-            instructions::set_limits(program_id, accounts, limits)
         }
         _ => Err(ProgramError::InvalidInstructionData),
     }

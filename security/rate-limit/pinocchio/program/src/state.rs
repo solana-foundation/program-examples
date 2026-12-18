@@ -81,13 +81,6 @@ impl Bucket {
             self.carry = ((accrued % window_secs) as u64).to_le_bytes();
         }
     }
-
-    fn apply_limit(&mut self, limit: BucketLimit) {
-        self.capacity = limit.capacity.to_le_bytes();
-        self.window_secs = limit.window_secs.to_le_bytes();
-        self.available = self.available().min(limit.capacity).to_le_bytes();
-        self.carry = 0u64.to_le_bytes();
-    }
 }
 
 /// Zero-copy SPL Token rate-limited vault with two inline token buckets.
@@ -235,15 +228,5 @@ impl Vault {
             bucket.available = (bucket.available() - amount).to_le_bytes();
         }
         Ok(())
-    }
-
-    /// Refills every bucket under the previous limits, then applies the new
-    /// limits, clamping each bucket's `available` to its new `capacity` and
-    /// clearing `carry`.
-    pub fn set_limits(&mut self, now: i64, limits: &[BucketLimit; BUCKET_COUNT]) {
-        self.refill_all(now);
-        for (bucket, &limit) in self.buckets.iter_mut().zip(limits.iter()) {
-            bucket.apply_limit(limit);
-        }
     }
 }

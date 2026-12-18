@@ -6,10 +6,9 @@ This example guards a vault of SPL tokens.
 
 ## Flow
 
-1. `initialize { id, limits: [(cap0, win0), (cap1, win1)] }` creates a vault PDA and its Associated Token Account (ATA) for `mint`, with both buckets full. `id` lets one admin run several vaults. Every `capacity` and `window_secs` must be nonzero.
+1. `initialize { id, limits: [(cap0, win0), (cap1, win1)] }` creates a vault PDA and its Associated Token Account (ATA) for `mint`, with both buckets full and immutable. `id` lets one admin run several vaults. Every `capacity` and `window_secs` must be nonzero.
 2. Anyone funds the vault's ATA with a plain SPL Token transfer. There is no deposit instruction.
 3. `withdraw { amount }` refills both buckets to `Clock::unix_timestamp`, verifies both have at least `amount` available, debits `amount` from both, and CPI-transfers `amount` token base units from the vault's ATA to `destination_token_account`.
-4. `set_limits { limits: [(cap0, win0), (cap1, win1)] }` refills both buckets under the old limits, then applies the new limits. Lowering a bucket's `capacity` clamps the `available` allowance already in it.
 
 ## Accounts
 
@@ -31,7 +30,7 @@ The vault's 179 bytes:
 | 1      | `version`       | `u8`          | Layout version, `1` for this layout                       |
 | 2      | `bump`          | `u8`          | Canonical PDA bump used to sign SPL Token `Transfer` CPIs |
 | 3      | `id`            | `u64`         | Per-admin vault id                                        |
-| 11     | `admin`         | `[u8; 32]`    | The only key that can withdraw or change limits           |
+| 11     | `admin`         | `[u8; 32]`    | The only key allowed to withdraw                          |
 | 43     | `mint`          | `[u8; 32]`    | SPL Token mint guarded by this vault                      |
 | 75     | `token_account` | `[u8; 32]`    | Vault's canonical ATA for `mint`                          |
 | 107    | `last_ts`       | `i64`         | `Clock::unix_timestamp` of the last refill                |
@@ -52,26 +51,24 @@ Each 32-byte `Bucket`:
 | -------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `0` initialize | `id: u64, cap0: u64, win0: u64, cap1: u64, win1: u64` | admin `[signer, writable]`, vault `[writable]`, mint, vault ATA `[writable]`, Token Program, Associated Token Program, System Program |
 | `1` withdraw   | `amount: u64`                                         | admin `[signer]`, vault `[writable]`, vault ATA `[writable]`, destination token account `[writable]`, Token Program                   |
-| `2` set_limits | `cap0: u64, win0: u64, cap1: u64, win1: u64`          | admin `[signer]`, vault `[writable]`                                                                                                  |
 
 ## How the token buckets refill
 
-On every `withdraw` and `set_limits`, `Vault::refill_all` computes `elapsed = now - last_ts` once and refills each bucket in `u128` via `accrued = capacity * elapsed + carry`. Because `capacity`, `elapsed`, and `carry` are `u64` values (with `carry < window_secs`), the math never overflows `u128`.
+On every `withdraw`, `Vault::refill_all` computes `elapsed = now - last_ts` once and refills each bucket in `u128` via `accrued = capacity * elapsed + carry`. Because `capacity`, `elapsed`, and `carry` are `u64` values (with `carry < window_secs`), the math never overflows `u128`.
 
 - `accrued / window_secs` whole units are added to `available`.
 - `accrued % window_secs` is saved in `carry`, so frequent withdrawals do not lose fractional refills to integer truncation.
 - If a bucket reaches `capacity`, `available` caps at `capacity` and `carry` resets to `0`.
 - If `Clock::unix_timestamp <= last_ts`, the refill is a no-op.
-- `set_limits` refills both buckets under the old limits first, advances `last_ts`, clamps each bucket's `available` to its new `capacity`, and clears `carry`.
 
-Refills are computed lazily on `withdraw` and `set_limits`, so no crank is needed. To compute the live maximum withdrawal off-chain without sending a transaction, read the vault, its ATA balance, and the `Clock` sysvar, then take the minimum across both buckets of `min(capacity, available + (capacity * max(0, clock_ts - last_ts) + carry) / window_secs)`, capped by the vault ATA's token balance.
+Refills are computed lazily on `withdraw`, so no crank is needed. To compute the live maximum withdrawal off-chain without sending a transaction, read the vault, its ATA balance, and the `Clock` sysvar, then take the minimum across both buckets of `min(capacity, available + (capacity * max(0, clock_ts - last_ts) + carry) / window_secs)`, capped by the vault ATA's token balance.
 
 ## Errors
 
 | Code | Name                 | Cause                                                                              |
 | ---- | -------------------- | ---------------------------------------------------------------------------------- |
 | 0    | `RateLimited`        | `withdraw` requested more than at least one bucket's current `available` allowance |
-| 1    | `InvalidLimits`      | `initialize` or `set_limits` received a zero `capacity` or `window_secs`           |
+| 1    | `InvalidLimits`      | `initialize` received a zero `capacity` or `window_secs`                           |
 | 2    | `InvalidAmount`      | `withdraw` with an amount of zero                                                  |
 | 3    | `InvalidDestination` | `withdraw` with the vault's own ATA as the destination                             |
 
@@ -79,10 +76,10 @@ A signer other than the vault's admin gets `IncorrectAuthority`. A second `initi
 
 ## Limits worth knowing
 
-- The limit bounds how fast the admin key can drain the vault under normal operation. It does not protect against a compromised admin key on its own, because the same key can call `set_limits` and raise the limit at once. A production vault would put limit changes behind a separate authority or a timelock.
+- Limits are fixed at initialization so even a compromised `admin` key cannot raise them to bypass the cap. A production vault that needs mutable limits should gate updates behind a separate governance authority or a timelock.
 - `Clock::unix_timestamp` comes from validator votes, so it can drift from wall-clock time by a small amount. Treat the windows as approximate.
 - `initialize` uses `CreateAccountAllowPrefund` for the vault PDA and `CreateIdempotent` for its ATA, so prefunding either address cannot block initialization.
-- The vault's `admin` and `mint` are fixed at initialization, and the example targets classic SPL Token (not Token-2022). There is no instruction to close a vault.
+- The vault's `admin`, `mint`, and limits are fixed at initialization, and the example targets classic SPL Token (not Token-2022). There is no instruction to close a vault.
 
 ## Run it
 
