@@ -46,7 +46,7 @@ impl BucketLimit {
 ///
 /// Layout (33 bytes, align 1):
 ///    0..1   kind:        u8       — 0 = Amount (token base units), 1 = Count (withdrawals)
-///    1..9   capacity:    u64 (LE) — maximum units withdrawable per window
+///    1..9   capacity:    u64 (LE) — max burst (bucket size); sustained rate is capacity / window_secs
 ///    9..17  window_secs: u64 (LE) — seconds to refill a full bucket from empty
 ///   17..25  available:   u64 (LE) — units currently available
 ///   25..33  carry:       u64 (LE) — refill remainder (capacity * elapsed % window_secs)

@@ -25,10 +25,12 @@ import {
     ASSOCIATED_TOKEN_PROGRAM_ADDRESS,
     findAssociatedTokenPda,
     getCreateAssociatedTokenIdempotentInstruction,
+    getInitializeAccount3Instruction,
     getInitializeMint2Instruction,
     getMintSize,
     getMintToInstruction,
     getTokenDecoder,
+    getTokenSize,
     TOKEN_PROGRAM_ADDRESS,
 } from '@solana-program/token';
 import { assert } from 'chai';
@@ -631,6 +633,32 @@ describe('Rate limit (Pinocchio)', () => {
 
         // Passing another vault's ATA is rejected.
         assertFailedWith(await send(feePayer, withdrawIx(admin, dest, 1n, vault, smallAta)), 'InvalidAccountData');
+
+        // A non-ATA token account of the same mint owned by this vault PDA is also rejected.
+        const nonAtaAccount = await generateKeyPairSigner();
+        const tokenSpace = BigInt(getTokenSize());
+        assertSucceeded(
+            await send(
+                feePayer,
+                getCreateAccountInstruction({
+                    payer: feePayer,
+                    newAccount: nonAtaAccount,
+                    lamports: svm.minimumBalanceForRentExemption(tokenSpace),
+                    space: tokenSpace,
+                    programAddress: TOKEN_PROGRAM_ADDRESS,
+                }),
+                getInitializeAccount3Instruction({
+                    account: nonAtaAccount.address,
+                    mint,
+                    owner: vault,
+                }),
+            ),
+        );
+        await mintTo(nonAtaAccount.address, 10n * TOKEN_UNIT);
+        assertFailedWith(
+            await send(feePayer, withdrawIx(admin, dest, 1n, vault, nonAtaAccount.address)),
+            'InvalidAccountData',
+        );
 
         // A token account for a different mint owned by this vault PDA is also rejected.
         const otherMint = await createMint();

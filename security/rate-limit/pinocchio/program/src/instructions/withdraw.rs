@@ -4,7 +4,7 @@ use pinocchio::{
     sysvars::{clock::Clock, Sysvar},
     AccountView, Address, ProgramResult,
 };
-use pinocchio_token::{instructions::Transfer, state::Account as TokenAccount};
+use pinocchio_token::instructions::Transfer;
 
 use crate::{error::RateLimitError, state::Vault, util::read_u64};
 
@@ -37,11 +37,12 @@ pub fn withdraw(program_id: &Address, accounts: &mut [AccountView], data: &[u8])
         if vault.admin() != admin.address().as_array() {
             return Err(ProgramError::IncorrectAuthority);
         }
-        {
-            let token = TokenAccount::from_account_view(vault_token_account)?;
-            if token.mint().as_array() != vault.mint() || token.owner() != &vault_address {
-                return Err(ProgramError::InvalidAccountData);
-            }
+        let (expected_ata, _) = Address::find_program_address(
+            &[vault_address.as_ref(), pinocchio_token::ID.as_ref(), vault.mint()],
+            &pinocchio_associated_token_account::ID,
+        );
+        if vault_token_account.address() != &expected_ata {
+            return Err(ProgramError::InvalidAccountData);
         }
 
         vault.consume(Clock::get()?.unix_timestamp, amount)?;

@@ -37,15 +37,15 @@ The vault's 149 bytes:
 
 Each 33-byte `Bucket`:
 
-| Offset | Field         | Type  | Meaning                                                  |
-| ------ | ------------- | ----- | -------------------------------------------------------- |
-| 0      | `kind`        | `u8`  | `0` = `Amount` (token base units), `1` = `Count` (calls) |
-| 1      | `capacity`    | `u64` | Maximum units withdrawable per window                    |
-| 9      | `window_secs` | `u64` | Seconds required to refill a full bucket from empty      |
-| 17     | `available`   | `u64` | Units currently available                                |
-| 25     | `carry`       | `u64` | Refill remainder (`capacity * elapsed % window_secs`)    |
+| Offset | Field         | Type  | Meaning                                                             |
+| ------ | ------------- | ----- | ------------------------------------------------------------------- |
+| 0      | `kind`        | `u8`  | `0` = `Amount` (token base units), `1` = `Count` (calls)            |
+| 1      | `capacity`    | `u64` | Max burst (bucket size); sustained rate is `capacity / window_secs` |
+| 9      | `window_secs` | `u64` | Seconds required to refill a full bucket from empty                 |
+| 17     | `available`   | `u64` | Units currently available                                           |
+| 25     | `carry`       | `u64` | Refill remainder (`capacity * elapsed % window_secs`)               |
 
-`load_mut` checks program ownership, exact length, discriminator, and version. `withdraw` validates `vault_token_account` via `pinocchio_token::state::Account::from_account_view` and checks that its `mint` matches the vault's `mint` and its `owner` is the vault PDA before signing the CPI.
+`load_mut` checks program ownership, exact length, discriminator, and version. `withdraw` derives the vault's canonical ATA from `(vault, TOKEN_PROGRAM_ID, vault.mint)` and checks that `vault_token_account` matches before signing the CPI.
 
 | Instruction    | Data                                                                        | Accounts                                                                                                                              |
 | -------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -60,6 +60,7 @@ On every `withdraw`, `Vault::refill_all` computes `elapsed = now - last_update` 
 - `accrued % window_secs` is saved in `carry`, so frequent withdrawals do not lose fractional refills to integer truncation.
 - If a bucket reaches `capacity`, `available` caps at `capacity` and `carry` resets to `0`.
 - If `Clock::unix_timestamp <= last_update`, the refill is a no-op.
+- Starting from a full bucket, up to `2 × capacity` can be withdrawn across a single `window_secs` interval (the initial burst plus one window of refill); long-term sustained outflow is bounded by `capacity / window_secs`.
 
 Refills are computed lazily on `withdraw`, so no crank is needed. To compute the live maximum withdrawal off-chain without sending a transaction, read the vault, its ATA balance, and the `Clock` sysvar, compute each bucket's live allowance `min(capacity, available + (capacity * max(0, clock_ts - last_update) + carry) / window_secs)`, return `0` if any `Count` bucket is `0`, and otherwise take the minimum of all `Amount` buckets and the vault ATA's token balance.
 
