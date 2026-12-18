@@ -20,9 +20,13 @@ The vault PDA owns its SPL Token ATA and signs `Transfer` CPIs out of it. Storin
 
 `id` is 8 little-endian bytes.
 
-`state.rs` reads the vault zero-copy: `Vault` and `Bucket` are `#[repr(C)]` structs of `u8` and byte-array fields, so both have alignment 1 and cast straight from the account bytes with no copy in or out.
+Both `anchor/` and `pinocchio/` implement the same flow, PDA seeds, accounts, and security checks.
 
-The vault's 149 bytes:
+In `anchor/`, `Vault` (155 bytes) is a standard Anchor `#[account]` struct with an 8-byte discriminator and Borsh serialization (`BucketKind` is a Borsh enum).
+
+In `pinocchio/`, `state/` reads the vault zero-copy: `Vault` and `Bucket` are `#[repr(C)]` structs of `u8` and byte-array fields, so both have alignment 1 and cast straight from the account bytes with no copy in or out.
+
+The Pinocchio vault's 149 bytes:
 
 | Offset | Field           | Type          | Meaning                                                   |
 | ------ | --------------- | ------------- | --------------------------------------------------------- |
@@ -45,7 +49,7 @@ Each 33-byte `Bucket`:
 | 17     | `available`   | `u64` | Units currently available                                           |
 | 25     | `carry`       | `u64` | Refill remainder (`capacity * elapsed % window_secs`)               |
 
-`load_mut` checks program ownership, exact length, discriminator, and version. `withdraw` derives the vault's canonical ATA from `(vault, TOKEN_PROGRAM_ID, vault.mint)` and checks that `vault_token_account` matches before signing the CPI.
+In `pinocchio/`, `load_mut` checks program ownership, exact length, discriminator, and version, and `withdraw` derives the vault's canonical ATA from `(vault, TOKEN_PROGRAM_ID, vault.mint)`. In `anchor/`, `#[account]` and `associated_token::*` constraints enforce the same checks.
 
 | Instruction    | Data                                                                        | Accounts                                                                                                                              |
 | -------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -73,16 +77,23 @@ Refills are computed lazily on `withdraw`, so no crank is needed. To compute the
 | 2    | `InvalidAmount`      | `withdraw` with an amount of zero                                                  |
 | 3    | `InvalidDestination` | `withdraw` with the vault's own ATA as the destination                             |
 
-A signer other than the vault's admin gets `IncorrectAuthority`. A second `initialize` on the same vault gets `AccountAlreadyInitialized`. An account not owned by this program gets `InvalidAccountOwner`. Withdrawing more tokens than the vault ATA holds fails inside the SPL Token program with `InsufficientFunds`.
+In `pinocchio/`, a signer other than the vault's admin gets `IncorrectAuthority`, a second `initialize` gets `AccountAlreadyInitialized`, and an account not owned by this program gets `InvalidAccountOwner`. In `anchor/`, custom `RateLimitError` codes start at `6000` (with `Unauthorized` for a non-admin signer), and Anchor's built-in account constraints reject duplicate mutable accounts, wrong owners, and re-initialization. Withdrawing more tokens than the vault ATA holds fails inside the SPL Token program with `InsufficientFunds`.
 
 ## Limits worth knowing
 
 - Limits are fixed at initialization so even a compromised `admin` key cannot raise them to bypass the cap. A production vault that needs mutable limits should gate updates behind a separate governance authority or a timelock.
 - `Clock::unix_timestamp` comes from validator votes, so it can drift from wall-clock time by a small amount. Treat the windows as approximate.
-- `initialize` uses `CreateAccountAllowPrefund` for the vault PDA and `CreateIdempotent` for its ATA, so prefunding either address cannot block initialization.
+- `initialize` is prefund-safe: Pinocchio uses `CreateAccountAllowPrefund` + `CreateIdempotent`, and Anchor uses `init` + `init_if_needed` for the vault ATA, so prefunding either address cannot block initialization.
 - The vault's `admin`, `mint`, and limits are fixed at initialization, and the example targets classic SPL Token (not Token-2022). There is no instruction to close a vault.
 
 ## Run it
+
+From `anchor/`:
+
+```bash
+anchor build --ignore-keys
+anchor test --skip-build --skip-local-validator --skip-deploy
+```
 
 From `pinocchio/`:
 
@@ -91,4 +102,4 @@ pnpm install --frozen-lockfile
 pnpm build-and-test
 ```
 
-The tests run on LiteSVM and move its clock with `setClock` to drive refills.
+Both test suites run on LiteSVM and advance the clock sysvar to drive refills.

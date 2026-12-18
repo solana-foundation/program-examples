@@ -53,6 +53,7 @@ members = [
     "cryptography/bn254-to-bls12-381/poseidon-onchain/after/pinocchio/program",
 
     # security
+    "security/rate-limit/anchor/programs/rate-limit",
     "security/rate-limit/pinocchio/program",
 
     # tokens
