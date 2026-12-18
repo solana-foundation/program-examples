@@ -8,7 +8,8 @@ use pinocchio_token::{instructions::Transfer, state::Account as TokenAccount};
 
 use crate::{error::RateLimitError, state::Vault};
 
-pub fn withdraw(program_id: &Address, accounts: &mut [AccountView], amount: u64) -> ProgramResult {
+pub fn withdraw(program_id: &Address, accounts: &mut [AccountView], data: &[u8]) -> ProgramResult {
+    let amount = u64::from_le_bytes(data.try_into().map_err(|_| ProgramError::InvalidInstructionData)?);
     let [admin, vault_account, vault_token_account, destination_token_account, token_program] = accounts else {
         return Err(if accounts.len() < 5 {
             ProgramError::NotEnoughAccountKeys
