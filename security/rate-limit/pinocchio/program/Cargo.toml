@@ -5,15 +5,13 @@ edition = "2021"
 
 [dependencies]
 pinocchio.workspace = true
+pinocchio-associated-token-account.workspace = true
 pinocchio-system.workspace = true
+pinocchio-token.workspace = true
 solana-address.workspace = true
 
 [lib]
 crate-type = ["cdylib"]
-
-[features]
-custom-heap = []
-custom-panic = []
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

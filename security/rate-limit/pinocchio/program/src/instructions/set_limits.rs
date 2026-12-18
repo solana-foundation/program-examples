@@ -4,13 +4,12 @@ use pinocchio::{
     AccountView, Address, ProgramResult,
 };
 
-use crate::state::Vault;
+use crate::state::{BucketLimit, Vault, BUCKET_COUNT};
 
 pub fn set_limits(
     program_id: &Address,
     accounts: &mut [AccountView],
-    capacity: u64,
-    window_secs: u64,
+    limits: [BucketLimit; BUCKET_COUNT],
 ) -> ProgramResult {
     let [admin, vault_account] = accounts else {
         return Err(if accounts.len() < 2 {
@@ -24,13 +23,13 @@ pub fn set_limits(
         return Err(ProgramError::MissingRequiredSignature);
     }
 
-    Vault::check_limits(capacity, window_secs)?;
+    Vault::check_limits(&limits)?;
 
     let mut vault = Vault::load_mut(program_id, vault_account)?;
     if vault.admin() != admin.address().as_array() {
         return Err(ProgramError::IncorrectAuthority);
     }
 
-    vault.set_limits(Clock::get()?.unix_timestamp, capacity, window_secs);
+    vault.set_limits(Clock::get()?.unix_timestamp, &limits);
     Ok(())
 }

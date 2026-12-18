@@ -369,7 +369,7 @@ BN254 and BLS12-381 versions of a BLS multisig, a Groth16 verifier and two Posei
 
 ### Rate limit
 
-[Cap how much SOL an admin can withdraw from a vault per time window with a token bucket.](./security/rate-limit/README.md)
+[Cap how fast an admin can withdraw SPL tokens from a vault using two inline token buckets.](./security/rate-limit/README.md)
 
 [pinocchio](./security/rate-limit/pinocchio)
 

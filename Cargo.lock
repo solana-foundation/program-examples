@@ -3099,7 +3099,9 @@ name = "rate-limit-pinocchio-program"
 version = "0.1.0"
 dependencies = [
  "pinocchio",
+ "pinocchio-associated-token-account",
  "pinocchio-system",
+ "pinocchio-token",
  "solana-address 2.8.0",
 ]
 
