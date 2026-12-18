@@ -1,14 +1,14 @@
 # Rate limit
 
-A rate limit caps how fast funds can leave a vault. Each vault stores two inline token buckets (for example, a short-term burst limit and a longer sustained limit): both start full at `capacity`, every withdrawal checks and debits both buckets, and each bucket refills continuously at `capacity / window_secs` per second up to its `capacity`.
+A rate limit caps how fast funds can leave a vault. Each vault stores two inline token buckets, each configured as either an `Amount` bucket (debits the withdrawn token amount) or a `Count` bucket (debits `1` per withdrawal; with `capacity = 1`, acts as a cooldown). Both buckets start full at `capacity`, every withdrawal checks and debits both, and each refills continuously at `capacity / window_secs` per second up to its `capacity`.
 
 This example guards a vault of SPL tokens.
 
 ## Flow
 
-1. `initialize { id, limits: [(cap0, win0), (cap1, win1)] }` creates a vault PDA and its Associated Token Account (ATA) for `mint`, with both buckets full and immutable. `id` lets one admin run several vaults. Every `capacity` and `window_secs` must be nonzero.
+1. `initialize { id, limits: [(kind0, cap0, win0), (kind1, cap1, win1)] }` creates a vault PDA and its Associated Token Account (ATA) for `mint`, with both buckets full and immutable. `id` lets one admin run several vaults. Every `kind` must be `0` (`Amount`) or `1` (`Count`), and every `capacity` and `window_secs` must be nonzero.
 2. Anyone funds the vault's ATA with a plain SPL Token transfer. There is no deposit instruction.
-3. `withdraw { amount }` refills both buckets to `Clock::unix_timestamp`, verifies both have at least `amount` available, debits `amount` from both, and CPI-transfers `amount` token base units from the vault's ATA to `destination_token_account`.
+3. `withdraw { amount }` refills both buckets to `Clock::unix_timestamp`, verifies each can cover its cost (`amount` for `Amount`, `1` for `Count`), debits both, and CPI-transfers `amount` token base units from the vault's ATA to `destination_token_account`.
 
 ## Accounts
 
@@ -22,7 +22,7 @@ The vault PDA owns its SPL Token ATA and signs `Transfer` CPIs out of it. Storin
 
 `state.rs` reads the vault zero-copy: `Vault` and `Bucket` are `#[repr(C)]` structs of `u8` and byte-array fields, so both have alignment 1 and cast straight from the account bytes with no copy in or out.
 
-The vault's 179 bytes:
+The vault's 181 bytes:
 
 | Offset | Field           | Type          | Meaning                                                   |
 | ------ | --------------- | ------------- | --------------------------------------------------------- |
@@ -34,23 +34,24 @@ The vault's 179 bytes:
 | 43     | `mint`          | `[u8; 32]`    | SPL Token mint guarded by this vault                      |
 | 75     | `token_account` | `[u8; 32]`    | Vault's canonical ATA for `mint`                          |
 | 107    | `last_ts`       | `i64`         | `Clock::unix_timestamp` of the last refill                |
-| 115    | `buckets`       | `[Bucket; 2]` | Two inline 32-byte rate-limit buckets                     |
+| 115    | `buckets`       | `[Bucket; 2]` | Two inline 33-byte rate-limit buckets                     |
 
-Each 32-byte `Bucket`:
+Each 33-byte `Bucket`:
 
-| Offset | Field         | Type  | Meaning                                               |
-| ------ | ------------- | ----- | ----------------------------------------------------- |
-| 0      | `capacity`    | `u64` | Maximum token base units withdrawable per window      |
-| 8      | `window_secs` | `u64` | Seconds required to refill a full bucket from empty   |
-| 16     | `available`   | `u64` | Token base units currently available to withdraw      |
-| 24     | `carry`       | `u64` | Refill remainder (`capacity * elapsed % window_secs`) |
+| Offset | Field         | Type  | Meaning                                                  |
+| ------ | ------------- | ----- | -------------------------------------------------------- |
+| 0      | `kind`        | `u8`  | `0` = `Amount` (token base units), `1` = `Count` (calls) |
+| 1      | `capacity`    | `u64` | Maximum units withdrawable per window                    |
+| 9      | `window_secs` | `u64` | Seconds required to refill a full bucket from empty      |
+| 17     | `available`   | `u64` | Units currently available                                |
+| 25     | `carry`       | `u64` | Refill remainder (`capacity * elapsed % window_secs`)    |
 
 `load_mut` checks program ownership, exact length, discriminator, and version. `withdraw` also checks that `vault_token_account` matches the stored `token_account` address before signing the CPI.
 
-| Instruction    | Data                                                  | Accounts                                                                                                                              |
-| -------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `0` initialize | `id: u64, cap0: u64, win0: u64, cap1: u64, win1: u64` | admin `[signer, writable]`, vault `[writable]`, mint, vault ATA `[writable]`, Token Program, Associated Token Program, System Program |
-| `1` withdraw   | `amount: u64`                                         | admin `[signer]`, vault `[writable]`, vault ATA `[writable]`, destination token account `[writable]`, Token Program                   |
+| Instruction    | Data                                                                        | Accounts                                                                                                                              |
+| -------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `0` initialize | `id: u64, kind0: u8, cap0: u64, win0: u64, kind1: u8, cap1: u64, win1: u64` | admin `[signer, writable]`, vault `[writable]`, mint, vault ATA `[writable]`, Token Program, Associated Token Program, System Program |
+| `1` withdraw   | `amount: u64`                                                               | admin `[signer]`, vault `[writable]`, vault ATA `[writable]`, destination token account `[writable]`, Token Program                   |
 
 ## How the token buckets refill
 
@@ -61,7 +62,7 @@ On every `withdraw`, `Vault::refill_all` computes `elapsed = now - last_ts` once
 - If a bucket reaches `capacity`, `available` caps at `capacity` and `carry` resets to `0`.
 - If `Clock::unix_timestamp <= last_ts`, the refill is a no-op.
 
-Refills are computed lazily on `withdraw`, so no crank is needed. To compute the live maximum withdrawal off-chain without sending a transaction, read the vault, its ATA balance, and the `Clock` sysvar, then take the minimum across both buckets of `min(capacity, available + (capacity * max(0, clock_ts - last_ts) + carry) / window_secs)`, capped by the vault ATA's token balance.
+Refills are computed lazily on `withdraw`, so no crank is needed. To compute the live maximum withdrawal off-chain without sending a transaction, read the vault, its ATA balance, and the `Clock` sysvar, compute each bucket's live allowance `min(capacity, available + (capacity * max(0, clock_ts - last_ts) + carry) / window_secs)`, return `0` if any `Count` bucket is `0`, and otherwise take the minimum of all `Amount` buckets and the vault ATA's token balance.
 
 ## Errors
 

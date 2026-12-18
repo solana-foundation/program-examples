@@ -2,26 +2,29 @@ use pinocchio::{error::ProgramError, AccountView, Address, ProgramResult};
 
 use crate::{
     instructions,
-    state::{BucketLimit, BUCKET_COUNT},
+    state::{BucketKind, BucketLimit, BUCKET_COUNT},
 };
 
 const INITIALIZE: u8 = 0;
 const WITHDRAW: u8 = 1;
 
-const LIMITS_DATA_LEN: usize = BUCKET_COUNT * 16;
+const BUCKET_LIMIT_LEN: usize = 17;
+const LIMITS_DATA_LEN: usize = BUCKET_COUNT * BUCKET_LIMIT_LEN;
 
 fn read_u64(bytes: &[u8]) -> u64 {
     u64::from_le_bytes(bytes.try_into().unwrap())
+}
+
+fn parse_limit(data: &[u8]) -> Result<BucketLimit, ProgramError> {
+    let kind = BucketKind::from_u8(data[0]).ok_or(ProgramError::InvalidInstructionData)?;
+    Ok(BucketLimit { kind, capacity: read_u64(&data[1..9]), window_secs: read_u64(&data[9..17]) })
 }
 
 fn parse_limits(data: &[u8]) -> Result<[BucketLimit; BUCKET_COUNT], ProgramError> {
     if data.len() != LIMITS_DATA_LEN {
         return Err(ProgramError::InvalidInstructionData);
     }
-    Ok([
-        BucketLimit { capacity: read_u64(&data[0..8]), window_secs: read_u64(&data[8..16]) },
-        BucketLimit { capacity: read_u64(&data[16..24]), window_secs: read_u64(&data[24..32]) },
-    ])
+    Ok([parse_limit(&data[0..BUCKET_LIMIT_LEN])?, parse_limit(&data[BUCKET_LIMIT_LEN..LIMITS_DATA_LEN])?])
 }
 
 pub fn process_instruction(

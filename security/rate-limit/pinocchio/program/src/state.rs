@@ -6,21 +6,43 @@ use crate::error::RateLimitError;
 
 pub const BUCKET_COUNT: usize = 2;
 
+#[repr(u8)]
+#[derive(Clone, Copy)]
+pub enum BucketKind {
+    /// Debits the withdrawn token amount from the bucket.
+    Amount = 0,
+    /// Debits 1 per withdrawal (with `capacity = 1`, acts as a cooldown).
+    Count = 1,
+}
+
+impl BucketKind {
+    pub fn from_u8(value: u8) -> Option<Self> {
+        match value {
+            0 => Some(Self::Amount),
+            1 => Some(Self::Count),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Clone, Copy)]
 pub struct BucketLimit {
+    pub kind: BucketKind,
     pub capacity: u64,
     pub window_secs: u64,
 }
 
 /// Zero-copy token bucket stored inline in `Vault`.
 ///
-/// Layout (32 bytes, align 1):
-///   0..8   capacity:    u64 (LE) — maximum token base units withdrawable per window
-///   8..16  window_secs: u64 (LE) — seconds to refill a full bucket from empty
-///  16..24  available:   u64 (LE) — token base units currently available to withdraw
-///  24..32  carry:       u64 (LE) — refill remainder (capacity * elapsed % window_secs)
+/// Layout (33 bytes, align 1):
+///    0..1   kind:        u8       — 0 = Amount (token base units), 1 = Count (withdrawals)
+///    1..9   capacity:    u64 (LE) — maximum units withdrawable per window
+///    9..17  window_secs: u64 (LE) — seconds to refill a full bucket from empty
+///   17..25  available:   u64 (LE) — units currently available
+///   25..33  carry:       u64 (LE) — refill remainder (capacity * elapsed % window_secs)
 #[repr(C)]
 pub struct Bucket {
+    kind: u8,
     capacity: [u8; 8],
     window_secs: [u8; 8],
     available: [u8; 8],
@@ -29,7 +51,7 @@ pub struct Bucket {
 
 const _: () = {
     assert!(align_of::<Bucket>() == 1);
-    assert!(size_of::<Bucket>() == 32);
+    assert!(size_of::<Bucket>() == 33);
 };
 
 impl Bucket {
@@ -41,6 +63,7 @@ impl Bucket {
     }
 
     pub fn init(&mut self, limit: BucketLimit) {
+        self.kind = limit.kind as u8;
         self.capacity = limit.capacity.to_le_bytes();
         self.window_secs = limit.window_secs.to_le_bytes();
         self.available = limit.capacity.to_le_bytes();
@@ -61,6 +84,14 @@ impl Bucket {
 
     pub fn carry(&self) -> u64 {
         u64::from_le_bytes(self.carry)
+    }
+
+    fn cost(&self, amount: u64) -> Result<u64, ProgramError> {
+        match BucketKind::from_u8(self.kind) {
+            Some(BucketKind::Amount) => Ok(amount),
+            Some(BucketKind::Count) => Ok(1),
+            None => Err(ProgramError::InvalidAccountData),
+        }
     }
 
     /// Refills this bucket by `elapsed` seconds in `u128` so
@@ -85,7 +116,7 @@ impl Bucket {
 
 /// Zero-copy SPL Token rate-limited vault with two inline token buckets.
 ///
-/// Layout (179 bytes, align 1):
+/// Layout (181 bytes, align 1):
 ///    0..1    discriminator: u8
 ///    1..2    version:       u8
 ///    2..3    bump:          u8
@@ -94,7 +125,7 @@ impl Bucket {
 ///   43..75   mint:          [u8; 32]
 ///   75..107  token_account: [u8; 32]
 ///  107..115  last_ts:       i64 (LE)
-///  115..179  buckets:       [Bucket; 2]
+///  115..181  buckets:       [Bucket; 2]
 #[repr(C)]
 pub struct Vault {
     discriminator: u8,
@@ -117,7 +148,7 @@ impl Vault {
     pub const SEED_PREFIX: &'static [u8] = b"vault";
     pub const DISCRIMINATOR: u8 = 1;
     pub const VERSION: u8 = 1;
-    pub const LEN: usize = 179;
+    pub const LEN: usize = 181;
 
     pub fn check_limits(limits: &[BucketLimit; BUCKET_COUNT]) -> ProgramResult {
         for &limit in limits {
@@ -215,17 +246,19 @@ impl Vault {
         self.last_ts = now.to_le_bytes();
     }
 
-    /// Refills every bucket to `now`, verifies every bucket can cover `amount`,
-    /// then debits `amount` from every bucket.
+    /// Refills every bucket to `now`, verifies every bucket can cover its cost
+    /// (`amount` for `Amount`, `1` for `Count`), then debits every bucket.
     pub fn consume(&mut self, now: i64, amount: u64) -> ProgramResult {
         self.refill_all(now);
-        for bucket in &self.buckets {
-            if amount > bucket.available() {
+        let mut costs = [0u64; BUCKET_COUNT];
+        for (cost, bucket) in costs.iter_mut().zip(self.buckets.iter()) {
+            *cost = bucket.cost(amount)?;
+            if *cost > bucket.available() {
                 return Err(RateLimitError::RateLimited.into());
             }
         }
-        for bucket in &mut self.buckets {
-            bucket.available = (bucket.available() - amount).to_le_bytes();
+        for (cost, bucket) in costs.into_iter().zip(self.buckets.iter_mut()) {
+            bucket.available = (bucket.available() - cost).to_le_bytes();
         }
         Ok(())
     }

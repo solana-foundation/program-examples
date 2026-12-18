@@ -36,7 +36,7 @@ import { FailedTransactionMetadata, LiteSVM, type TransactionMetadata } from 'li
 
 const PROGRAM_SO = 'tests/fixtures/rate_limit_pinocchio_program.so';
 
-const VAULT_ACCOUNT_SIZE = 179n;
+const VAULT_ACCOUNT_SIZE = 181n;
 const LAMPORTS_PER_SOL = 1_000_000_000n;
 const TOKEN_UNIT = 1_000_000n; // 6 decimals
 const BURST_CAP = 100n * TOKEN_UNIT;
@@ -53,14 +53,21 @@ const RateLimitError = {
     InvalidDestination: 3,
 } as const;
 
-type BucketLimits = readonly [readonly [bigint, bigint], readonly [bigint, bigint]];
+const BucketKind = {
+    Amount: 0,
+    Count: 1,
+} as const;
+
+type BucketLimit = readonly [number, bigint, bigint];
+type BucketLimits = readonly [BucketLimit, BucketLimit];
 
 const DEFAULT_LIMITS: BucketLimits = [
-    [BURST_CAP, BURST_WINDOW],
-    [DAILY_CAP, DAILY_WINDOW],
+    [BucketKind.Amount, BURST_CAP, BURST_WINDOW],
+    [BucketKind.Amount, DAILY_CAP, DAILY_WINDOW],
 ];
 
 const bucketCodec = getStructCodec([
+    ['kind', getU8Codec()],
     ['capacity', getU64Codec()],
     ['windowSecs', getU64Codec()],
     ['available', getU64Codec()],
@@ -195,10 +202,12 @@ describe('Rate limit (Pinocchio)', () => {
     }
 
     function encodeLimits(limits: BucketLimits): Uint8Array {
-        const [[c0, w0], [c1, w1]] = limits;
+        const [[k0, c0, w0], [k1, c1, w1]] = limits;
         return Uint8Array.of(
+            k0,
             ...getU64Encoder().encode(c0),
             ...getU64Encoder().encode(w0),
+            k1,
             ...getU64Encoder().encode(c1),
             ...getU64Encoder().encode(w1),
         );
@@ -330,8 +339,8 @@ describe('Rate limit (Pinocchio)', () => {
         assert.equal(state.tokenAccount, vaultAta);
         assert.equal(state.lastTs, START_TS);
         assert.deepEqual(state.buckets, [
-            { capacity: BURST_CAP, windowSecs: BURST_WINDOW, available: BURST_CAP, carry: 0n },
-            { capacity: DAILY_CAP, windowSecs: DAILY_WINDOW, available: DAILY_CAP, carry: 0n },
+            { kind: BucketKind.Amount, capacity: BURST_CAP, windowSecs: BURST_WINDOW, available: BURST_CAP, carry: 0n },
+            { kind: BucketKind.Amount, capacity: DAILY_CAP, windowSecs: DAILY_WINDOW, available: DAILY_CAP, carry: 0n },
         ]);
         assert.equal(tokenBalanceOf(vaultAta), VAULT_FUNDING);
     });
@@ -357,25 +366,42 @@ describe('Rate limit (Pinocchio)', () => {
 
         for (const badLimits of [
             [
-                [0n, BURST_WINDOW],
-                [DAILY_CAP, DAILY_WINDOW],
+                [BucketKind.Amount, 0n, BURST_WINDOW],
+                [BucketKind.Amount, DAILY_CAP, DAILY_WINDOW],
             ],
             [
-                [BURST_CAP, 0n],
-                [DAILY_CAP, DAILY_WINDOW],
+                [BucketKind.Amount, BURST_CAP, 0n],
+                [BucketKind.Amount, DAILY_CAP, DAILY_WINDOW],
             ],
             [
-                [BURST_CAP, BURST_WINDOW],
-                [0n, DAILY_WINDOW],
+                [BucketKind.Amount, BURST_CAP, BURST_WINDOW],
+                [BucketKind.Count, 0n, DAILY_WINDOW],
             ],
             [
-                [BURST_CAP, BURST_WINDOW],
-                [DAILY_CAP, 0n],
+                [BucketKind.Amount, BURST_CAP, BURST_WINDOW],
+                [BucketKind.Count, 5n, 0n],
             ],
         ] as const) {
             assertRateLimitError(
                 await send(feePayer, initializeIx(otherAdmin, otherVault, otherAta, badLimits)),
                 RateLimitError.InvalidLimits,
+            );
+        }
+
+        // Unknown bucket kind byte is rejected.
+        for (const badKindLimits of [
+            [
+                [2, BURST_CAP, BURST_WINDOW],
+                [BucketKind.Amount, DAILY_CAP, DAILY_WINDOW],
+            ],
+            [
+                [BucketKind.Amount, BURST_CAP, BURST_WINDOW],
+                [99, DAILY_CAP, DAILY_WINDOW],
+            ],
+        ] as const) {
+            assertFailedWith(
+                await send(feePayer, initializeIx(otherAdmin, otherVault, otherAta, badKindLimits)),
+                'InvalidInstructionData',
             );
         }
 
@@ -468,6 +494,59 @@ describe('Rate limit (Pinocchio)', () => {
         assert.equal(tokenBalanceOf(dest), 315n * TOKEN_UNIT);
     });
 
+    it('Enforces Count buckets (call cap and capacity=1 cooldown) alongside Amount buckets', async () => {
+        const dest = await createTokenAccount(await randomAddress());
+
+        // Mixed vault: Amount cap (100 tokens / 60s) + Count cap (2 withdrawals / 60s).
+        const { vaultAddress: countedVault, ata: countedAta } = await initializeFundedVault(20n, VAULT_FUNDING, [
+            [BucketKind.Amount, BURST_CAP, 60n],
+            [BucketKind.Count, 2n, 60n],
+        ]);
+
+        // Two small withdrawals exhaust the Count bucket even though 98 tokens remain in Amount.
+        assertSucceeded(await send(feePayer, withdrawIx(admin, dest, TOKEN_UNIT, countedVault, countedAta)));
+        assertSucceeded(await send(feePayer, withdrawIx(admin, dest, TOKEN_UNIT, countedVault, countedAta)));
+        assert.equal(readVault(countedVault).buckets[0].available, BURST_CAP - 2n * TOKEN_UNIT);
+        assert.equal(readVault(countedVault).buckets[1].available, 0n);
+
+        // Third withdrawal is blocked by Count bucket until 30s pass (refilling 1 call).
+        assertRateLimitError(
+            await send(feePayer, withdrawIx(admin, dest, TOKEN_UNIT, countedVault, countedAta)),
+            RateLimitError.RateLimited,
+        );
+        warpBy(29n);
+        assertRateLimitError(
+            await send(feePayer, withdrawIx(admin, dest, TOKEN_UNIT, countedVault, countedAta)),
+            RateLimitError.RateLimited,
+        );
+        warpBy(1n);
+        assertSucceeded(await send(feePayer, withdrawIx(admin, dest, TOKEN_UNIT, countedVault, countedAta)));
+        assert.equal(readVault(countedVault).buckets[1].available, 0n);
+
+        // Cooldown vault: Amount cap (100 tokens / 60s) + Count(1, 60s) cooldown.
+        const { vaultAddress: cooldownVault, ata: cooldownAta } = await initializeFundedVault(21n, VAULT_FUNDING, [
+            [BucketKind.Amount, BURST_CAP, 60n],
+            [BucketKind.Count, 1n, 60n],
+        ]);
+
+        assertSucceeded(await send(feePayer, withdrawIx(admin, dest, TOKEN_UNIT, cooldownVault, cooldownAta)));
+        warpBy(59n);
+        assertRateLimitError(
+            await send(feePayer, withdrawIx(admin, dest, TOKEN_UNIT, cooldownVault, cooldownAta)),
+            RateLimitError.RateLimited,
+        );
+        // Idle past cooldown (120s total) caps Count at 1 with carry=0, so the next call still waits a full 60s.
+        warpBy(61n);
+        assertSucceeded(await send(feePayer, withdrawIx(admin, dest, TOKEN_UNIT, cooldownVault, cooldownAta)));
+        assert.equal(readVault(cooldownVault).buckets[1].available, 0n);
+        assert.equal(readVault(cooldownVault).buckets[1].carry, 0n);
+        warpBy(59n);
+        assertRateLimitError(
+            await send(feePayer, withdrawIx(admin, dest, TOKEN_UNIT, cooldownVault, cooldownAta)),
+            RateLimitError.RateLimited,
+        );
+    });
+
     it('Rejects zero withdrawals and withdrawing to the vault ATA itself', async () => {
         const dest = await createTokenAccount(await randomAddress());
         const before = readVault();
@@ -483,8 +562,8 @@ describe('Rate limit (Pinocchio)', () => {
         const cap1 = 5_000_000_000n;
         const win1 = 7_200n;
         const { vaultAddress: v, ata } = await initializeFundedVault(5n, 10_000_000_000n, [
-            [cap0, win0],
-            [cap1, win1],
+            [BucketKind.Amount, cap0, win0],
+            [BucketKind.Amount, cap1, win1],
         ]);
         const dest = await createTokenAccount(await randomAddress());
 
@@ -523,8 +602,8 @@ describe('Rate limit (Pinocchio)', () => {
     it('Handles u64::MAX capacity and huge elapsed time without overflow', async () => {
         const maxU64 = (1n << 64n) - 1n;
         const { vaultAddress: hugeVault, ata: hugeAta } = await initializeFundedVault(99n, 10n * TOKEN_UNIT, [
-            [maxU64, 1n],
-            [maxU64, 1n],
+            [BucketKind.Amount, maxU64, 1n],
+            [BucketKind.Amount, maxU64, 1n],
         ]);
         const dest = await createTokenAccount(await randomAddress());
 
@@ -590,8 +669,8 @@ describe('Rate limit (Pinocchio)', () => {
     it('An admin can run several vaults with independent limits and mints', async () => {
         const otherMint = await createMint();
         const secondLimits: BucketLimits = [
-            [50n * TOKEN_UNIT, BURST_WINDOW],
-            [150n * TOKEN_UNIT, DAILY_WINDOW],
+            [BucketKind.Amount, 50n * TOKEN_UNIT, BURST_WINDOW],
+            [BucketKind.Amount, 150n * TOKEN_UNIT, DAILY_WINDOW],
         ];
         const { vaultAddress: secondVault, ata: secondAta } = await initializeFundedVault(
             1n,
@@ -650,7 +729,7 @@ describe('Rate limit (Pinocchio)', () => {
         const original = svm.getAccount(vault);
         assert(original.exists);
 
-        for (const offset of [0, 1]) {
+        for (const offset of [0, 1, 115, 148]) {
             overwriteByte(vault, offset, 9);
             assertFailedWith(await send(feePayer, withdrawIx(admin, dest, 1n)), 'InvalidAccountData');
             svm.setAccount(original);
