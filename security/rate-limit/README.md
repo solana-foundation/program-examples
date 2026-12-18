@@ -54,6 +54,8 @@ On every `withdraw` and `set_limits`, `Vault::refill` computes `accrued = capaci
 - If `Clock::unix_timestamp <= last_ts`, the refill is a no-op.
 - `set_limits` refills under the old limits first, advances `last_ts`, clamps `tokens` to the new `capacity`, and clears `carry` because it was denominated in the old window.
 
+Refills are computed lazily on `withdraw` and `set_limits`, so no crank is needed. To compute the live maximum withdrawal off-chain without sending a transaction, read the vault and the `Clock` sysvar and calculate `min(capacity, tokens + (capacity * max(0, clock_ts - last_ts) + carry) / window_secs)`, capped by `vault_lamports - rent_minimum`.
+
 ## Errors
 
 | Code | Name                 | Cause                                                                    |
