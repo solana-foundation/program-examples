@@ -2,7 +2,7 @@ use core::mem::{align_of, size_of};
 
 use pinocchio::{account::RefMut, error::ProgramError, AccountView, Address, ProgramResult};
 
-use crate::error::RateLimitError;
+use crate::{error::RateLimitError, util::read_u64};
 
 pub const BUCKET_COUNT: usize = 2;
 
@@ -30,6 +30,18 @@ pub struct BucketLimit {
     pub kind: BucketKind,
     pub capacity: u64,
     pub window_secs: u64,
+}
+
+impl BucketLimit {
+    pub const LEN: usize = 17;
+
+    pub fn parse(data: &[u8]) -> Result<Self, ProgramError> {
+        if data.len() != Self::LEN {
+            return Err(ProgramError::InvalidInstructionData);
+        }
+        let kind = BucketKind::from_u8(data[0]).ok_or(ProgramError::InvalidInstructionData)?;
+        Ok(Self { kind, capacity: read_u64(&data[1..9])?, window_secs: read_u64(&data[9..17])? })
+    }
 }
 
 /// Zero-copy token bucket stored inline in `Vault`.

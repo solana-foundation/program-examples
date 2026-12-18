@@ -4,6 +4,7 @@ mod error;
 mod instructions;
 mod processor;
 mod state;
+mod util;
 
 use pinocchio::{no_allocator, nostd_panic_handler, program_entrypoint};
 

@@ -8,25 +8,22 @@ use pinocchio_associated_token_account::instructions::CreateIdempotent;
 use pinocchio_system::instructions::CreateAccountAllowPrefund;
 use pinocchio_token::state::Mint;
 
-use crate::state::{BucketKind, BucketLimit, Vault, BUCKET_COUNT};
+use crate::{
+    state::{BucketLimit, Vault, BUCKET_COUNT},
+    util::read_u64,
+};
 
-const BUCKET_LIMIT_LEN: usize = 17;
-const INIT_DATA_LEN: usize = 8 + BUCKET_COUNT * BUCKET_LIMIT_LEN;
-
-fn parse_limit(data: &[u8]) -> Result<BucketLimit, ProgramError> {
-    let kind = BucketKind::from_u8(data[0]).ok_or(ProgramError::InvalidInstructionData)?;
-    let capacity = u64::from_le_bytes(data[1..9].try_into().map_err(|_| ProgramError::InvalidInstructionData)?);
-    let window_secs = u64::from_le_bytes(data[9..17].try_into().map_err(|_| ProgramError::InvalidInstructionData)?);
-    Ok(BucketLimit { kind, capacity, window_secs })
-}
+const INIT_DATA_LEN: usize = 8 + BUCKET_COUNT * BucketLimit::LEN;
 
 pub fn initialize(program_id: &Address, accounts: &mut [AccountView], data: &[u8]) -> ProgramResult {
     if data.len() != INIT_DATA_LEN {
         return Err(ProgramError::InvalidInstructionData);
     }
-    let id = u64::from_le_bytes(data[0..8].try_into().map_err(|_| ProgramError::InvalidInstructionData)?);
-    let limits =
-        [parse_limit(&data[8..8 + BUCKET_LIMIT_LEN])?, parse_limit(&data[8 + BUCKET_LIMIT_LEN..INIT_DATA_LEN])?];
+    let id = read_u64(&data[0..8])?;
+    let limits = [
+        BucketLimit::parse(&data[8..8 + BucketLimit::LEN])?,
+        BucketLimit::parse(&data[8 + BucketLimit::LEN..INIT_DATA_LEN])?,
+    ];
     let [admin, vault_account, mint, vault_token_account, token_program, associated_token_program, system_program] =
         accounts
     else {
