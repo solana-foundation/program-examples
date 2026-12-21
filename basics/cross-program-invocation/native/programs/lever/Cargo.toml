@@ -13,12 +13,12 @@ custom-panic = []
 borsh = "1.8.1"
 solana-system-interface = { version = "3.3.0", features = ["bincode"] }
 
-solana-account-info = "3.1.1"
+solana-account-info = "3.2.0"
 solana-cpi = "3.1.0"
 solana-msg = "3.1.0"
 solana-program-entrypoint = "3.1.1"
 solana-program-error = { version = "3.0.1", features = ["borsh"] }
-solana-pubkey = { version = "4.3.0", features = ["borsh", "curve25519"] }
+solana-pubkey = { version = "4.4.0", features = ["borsh", "curve25519"] }
 solana-sysvar = "5.0.0"
 
 [lib]
