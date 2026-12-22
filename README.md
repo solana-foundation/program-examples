@@ -373,6 +373,12 @@ BN254 and BLS12-381 versions of a BLS multisig, a Groth16 verifier and two Posei
 
 [anchor](./security/rate-limit/anchor) [pinocchio](./security/rate-limit/pinocchio)
 
+### Timelock
+
+[Delay a sensitive action on a vault so it can be seen, and cancelled, before it runs.](./security/timelock/README.md)
+
+[pinocchio](./security/timelock/pinocchio)
+
 ## Oracles
 
 ### pyth

@@ -55,6 +55,7 @@ members = [
     # security
     "security/rate-limit/anchor/programs/rate-limit",
     "security/rate-limit/pinocchio/program",
+    "security/timelock/pinocchio/program",
 
     # tokens
     "tokens/escrow/native/program",
