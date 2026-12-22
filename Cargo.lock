@@ -5993,6 +5993,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "timelock"
+version = "0.1.0"
+dependencies = [
+ "anchor-lang",
+ "litesvm",
+ "solana-keypair 3.1.2",
+ "solana-message 4.6.0",
+ "solana-signer 3.0.1",
+ "solana-system-interface 3.3.0",
+ "solana-transaction 4.3.0",
+]
+
+[[package]]
 name = "timelock-pinocchio-program"
 version = "0.1.0"
 dependencies = [
