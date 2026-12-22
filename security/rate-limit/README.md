@@ -78,6 +78,7 @@ A signer other than the vault's admin gets `IncorrectAuthority`. A second `initi
 ## Limits worth knowing
 
 - Limits are fixed at initialization so even a compromised `admin` key cannot raise them to bypass the cap. A production vault that needs mutable limits should gate updates behind a separate governance authority or a timelock.
+- `initialize` does not cap `window_secs`. A huge value (e.g. `u64::MAX`) makes the refill rate effectively zero, so once the initial `capacity` is spent the remaining funds can be locked permanently. Limits cannot be changed afterwards, so validate them before funding the vault.
 - `Clock::unix_timestamp` comes from validator votes, so it can drift from wall-clock time by a small amount. Treat the windows as approximate.
 - `initialize` uses `CreateAccountAllowPrefund` for the vault PDA and `CreateIdempotent` for its ATA, so prefunding either address cannot block initialization.
 - The vault's `admin`, `mint`, and limits are fixed at initialization, and the example targets classic SPL Token (not Token-2022). There is no instruction to close a vault.

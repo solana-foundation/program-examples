@@ -579,6 +579,14 @@ describe('Rate limit (Pinocchio)', () => {
         assert.equal(state.buckets[0].carry, (cap0 * 3n) % win0);
         assert.equal(state.buckets[1].available, cap1 - cap0 + (cap1 * 3n) / win1 - 3n);
         assert.equal(state.buckets[1].carry, (cap1 * 3n) % win1);
+
+        warpBy(2n * win1 + 1n);
+        assertSucceeded(await send(feePayer, withdrawIx(admin, dest, 1n, v, ata)));
+        const refilled = readVault(v);
+        assert.equal(refilled.buckets[0].available, cap0 - 1n);
+        assert.equal(refilled.buckets[0].carry, 0n);
+        assert.equal(refilled.buckets[1].available, cap1 - 1n);
+        assert.equal(refilled.buckets[1].carry, 0n);
     });
 
     it('Caps refill at capacity after a long idle period and ignores backward clocks', async () => {
