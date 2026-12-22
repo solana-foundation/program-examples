@@ -134,13 +134,11 @@ jobs:
           install-anchor: 'true'
           anchor-version: '1.2.1'
       - name: Display Versions
-        working-directory: ${{ runner.temp }}
         run: |
           solana -V
           # it's okay to use --force in github action since all programs are tested in isolation
           solana-keygen new --no-bip39-passphrase --force
           rustc -V
-          anchor -V
       - name: Build and Test
         env:
           TOTAL_PROJECTS: ${{ needs.changes.outputs.total_projects }}
