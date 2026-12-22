@@ -32,6 +32,10 @@ inputs:
     description: "Solana version: exact (e.g. '4.0.3') or channel ('stable' | 'beta')"
     required: false
     default: 'stable'
+  cargo-build-sbf-version:
+    description: 'cargo-build-sbf crate version, for Solana releases that do not bundle it (4.5+)'
+    required: false
+    default: '4.5.0'
   install-anchor:
     description: 'Install Anchor via AVM'
     required: false
@@ -126,7 +130,7 @@ runs:
           fi
           resolved="${tag#v}"
           # Channels move: include year+week so the cache refreshes weekly
-          echo "cache_key=solana-${{ runner.os }}-v$resolved-$(date +%Y%V)" >> $GITHUB_OUTPUT
+          echo "cache_key=solana-${{ runner.os }}-sbf${{ inputs.cargo-build-sbf-version }}-v$resolved-$(date +%Y%V)" >> $GITHUB_OUTPUT
         fi
         echo "Using Solana CLI version $resolved"
         echo "install_version=v$resolved" >> $GITHUB_OUTPUT
@@ -163,6 +167,14 @@ runs:
       if: inputs.install-solana == 'true' && steps.cache-solana.outputs.cache-hit != 'true'
       shell: bash
       run: sh -c "$(curl -sSfL https://release.anza.xyz/${{ steps.solana-release.outputs.install_version }}/install)"
+
+    - name: Install cargo-build-sbf
+      if: inputs.install-solana == 'true' && steps.cache-solana.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        if [[ ! -x "$HOME/.local/share/solana/install/active_release/bin/cargo-build-sbf" ]]; then
+          cargo install cargo-build-sbf --version '${{ inputs.cargo-build-sbf-version }}' --locked --force
+        fi
 
     - name: Verify Solana version
       if: inputs.install-solana == 'true'
@@ -213,9 +225,11 @@ runs:
       if: inputs.install-anchor == 'true'
       id: check-anchor
       shell: bash
+      # Call the versioned binary: the `anchor` avm proxy resolves and installs
+      # a Solana toolchain before running anything, even --version.
       run: |
-        if command -v anchor &> /dev/null; then
-          installed_version=$(anchor --version | awk '/^anchor-cli / {v=$2} END {print v}')
+        if [[ -x "$HOME/.avm/bin/anchor-${{ inputs.anchor-version }}" ]]; then
+          installed_version=$("$HOME/.avm/bin/anchor-${{ inputs.anchor-version }}" --version | awk '/^anchor-cli / {v=$2} END {print v}')
           echo "anchor_exists=true" >> $GITHUB_OUTPUT
           echo "installed_version=$installed_version" >> $GITHUB_OUTPUT
           echo "Found existing Anchor installation: $installed_version"
@@ -254,7 +268,7 @@ runs:
             exit 1
           fi
         else
-          echo "AVM installation successful: $(anchor --version)"
+          echo "AVM installation successful"
         fi
 
     - name: Verify Anchor installation
@@ -266,7 +280,7 @@ runs:
           exit 1
         fi
 
-        anchor_version=$(anchor --version)
+        anchor_version=$("$HOME/.avm/bin/anchor-${{ inputs.anchor-version }}" --version)
         echo "Anchor installed successfully: $anchor_version"
 
         if [[ ! "$anchor_version" == *"${{ inputs.anchor-version }}"* ]]; then

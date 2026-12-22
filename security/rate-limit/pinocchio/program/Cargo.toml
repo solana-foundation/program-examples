@@ -1,0 +1,17 @@
+[package]
+name = "rate-limit-pinocchio-program"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+pinocchio.workspace = true
+pinocchio-associated-token-account.workspace = true
+pinocchio-system.workspace = true
+pinocchio-token.workspace = true
+solana-address.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }
