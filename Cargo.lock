@@ -3115,11 +3115,11 @@ dependencies = [
  "anchor-lang",
  "anchor-spl",
  "litesvm",
- "solana-keypair",
- "solana-message",
- "solana-signer",
+ "solana-keypair 3.1.2",
+ "solana-message 4.6.0",
+ "solana-signer 3.0.1",
  "solana-system-interface 3.3.0",
- "solana-transaction",
+ "solana-transaction 4.3.0",
 ]
 
 [[package]]
@@ -5520,7 +5520,7 @@ dependencies = [
  "solana-seed-derivable",
  "solana-seed-phrase",
  "solana-signature",
- "solana-signer",
+ "solana-signer 3.0.1",
  "subtle",
  "thiserror 2.0.21",
  "wasm-bindgen",
