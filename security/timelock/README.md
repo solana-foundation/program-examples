@@ -33,7 +33,7 @@ In `anchor/`, `Vault` (56 bytes) and `Proposal` (89 bytes) are standard Anchor `
 
 In `pinocchio/`, `state/` reads both accounts zero-copy: each is a `#[repr(C)]` struct of `u8` and byte-array fields, so it has an alignment of 1 and is cast straight from the account bytes, with no copy in or out. Numbers are stored as little-endian byte arrays and read through accessors.
 
-The vault's 50 bytes:
+The Pinocchio vault's 50 bytes:
 
 | Offset | Field           | Type       | Meaning                                                 |
 | ------ | --------------- | ---------- | ------------------------------------------------------- |
@@ -43,7 +43,7 @@ The vault's 50 bytes:
 | 34     | `delay`         | `i64`      | Seconds between a proposal and its ETA, at most 30 days |
 | 42     | `next_proposal` | `u64`      | Index of the next proposal                              |
 
-The proposal's 83 bytes:
+The Pinocchio proposal's 83 bytes:
 
 | Offset | Field           | Type       | Meaning                                                       |
 | ------ | --------------- | ---------- | ------------------------------------------------------------- |
@@ -56,7 +56,7 @@ The proposal's 83 bytes:
 
 `action_data` holds `amount: u64` (bytes `0..8`) and `destination: [u8; 32]` (bytes `8..40`) for a withdrawal, or `delay: i64` (bytes `0..8`) for a delay change. `Proposal::action` decodes `kind` and `action_data` into an `Action` enum.
 
-PDA seeds are derived and verified on creation (`initialize` and `propose_*`). Neither account signs CPIs after creation, so `load` checks program ownership, exact length, non-zero discriminator and version without re-deriving the PDA (no external actor can write non-zero bytes into an account owned by this program). A wrong length, discriminator, version or `kind` fails with `InvalidAccountData`.
+In `pinocchio/`, PDA seeds are derived and verified on creation (`initialize` and `propose_*`). Neither account signs CPIs after creation, so `load` checks program ownership, exact length, non-zero discriminator and version without re-deriving the PDA (no external actor can write non-zero bytes into an account owned by this program). A wrong length, discriminator, version or `kind` fails with `InvalidAccountData`.
 
 | Instruction           | Data                  | Accounts                                                                                                      |
 | --------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -65,6 +65,8 @@ PDA seeds are derived and verified on creation (`initialize` and `propose_*`). N
 | `2` execute           | none                  | vault `[writable]`, proposal `[writable]`, admin `[writable]`, then destination `[writable]` for a withdrawal |
 | `3` cancel            | none                  | admin `[signer, writable]`, vault, proposal `[writable]`                                                      |
 | `4` propose_set_delay | `delay: i64`          | admin `[signer, writable]`, vault `[writable]`, proposal `[writable]`, System Program                         |
+
+The one-byte tags in the table are Pinocchio's. Anchor takes the same arguments and accounts in the same order, but identifies each instruction by the 8-byte discriminator in the IDL that `anchor build` writes to `target/idl/timelock.json`. Its `execute` always takes the destination account: for a delay change, pass the program ID, which is how Anchor encodes an omitted optional account.
 
 ## Why `execute` needs no signature
 
@@ -84,17 +86,20 @@ Separate accounts also let several actions wait at once without sharing a slot. 
 
 ## Errors
 
-| Code | Name                 | Cause                                                                       |
-| ---- | -------------------- | --------------------------------------------------------------------------- |
-| 0    | `InvalidDelay`       | `initialize` or `propose_set_delay` got a delay outside 1 second to 30 days |
-| 1    | `NotReady`           | `execute` before the ETA                                                    |
-| 2    | `WrongDestination`   | `execute` with a destination other than the proposed one                    |
-| 3    | `BelowRentExemption` | `execute` would leave the vault below its rent-exempt minimum               |
-| 4    | `InvalidAmount`      | `propose_withdraw` with an amount of zero                                   |
-| 5    | `InvalidDestination` | `propose_withdraw` with the vault or the proposal as the destination        |
-| 6    | `WrongVault`         | `execute` or `cancel` with a proposal that belongs to another vault         |
+| Pinocchio | Anchor | Name                 | Cause                                                                       |
+| --------- | ------ | -------------------- | --------------------------------------------------------------------------- |
+| 0         | 6000   | `InvalidDelay`       | `initialize` or `propose_set_delay` got a delay outside 1 second to 30 days |
+| 1         | 6001   | `NotReady`           | `execute` before the ETA                                                    |
+| 2         | 6002   | `WrongDestination`   | `execute` with a destination other than the proposed one                    |
+| 3         | 6003   | `BelowRentExemption` | `execute` would leave the vault below its rent-exempt minimum               |
+| 4         | 6004   | `InvalidAmount`      | `propose_withdraw` with an amount of zero                                   |
+| 5         | 6005   | `InvalidDestination` | `propose_withdraw` with the vault or the proposal as the destination        |
+| 6         | 6006   | `WrongVault`         | `execute` or `cancel` with a proposal that belongs to another vault         |
+| -         | 6007   | `Unauthorized`       | A signer or rent recipient other than the vault's admin                     |
+| -         | 6008   | `UnexpectedAccount`  | `execute` with an account the action does not use                           |
+| -         | 6009   | `ArithmeticOverflow` | The ETA or the proposal counter overflowed                                  |
 
-A signer or rent recipient other than the vault's admin gets the built-in `IncorrectAuthority`. A second `initialize` on the same vault gets `AccountAlreadyInitialized`. A proposal that was already executed or cancelled is closed, so `execute` and `cancel` fail on it with `InvalidAccountOwner`.
+In `pinocchio/`, a signer or rent recipient other than the vault's admin gets the built-in `IncorrectAuthority`, and a second `initialize` on the same vault gets `AccountAlreadyInitialized`. A proposal that was already executed or cancelled is closed, so `execute` and `cancel` fail on it with `InvalidAccountOwner` in `pinocchio/` and `AccountNotInitialized` in `anchor/`.
 
 ## Limits worth knowing
 
