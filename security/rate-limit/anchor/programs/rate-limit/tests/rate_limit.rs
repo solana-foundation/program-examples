@@ -515,6 +515,14 @@ fn refills_proportionally_and_keeps_fractional_carry_across_frequent_withdrawals
     assert_eq!(state.buckets[0].carry as u128, expected_carry0);
     assert_eq!(state.buckets[1].available as u128, expected1);
     assert_eq!(state.buckets[1].carry as u128, expected_carry1);
+
+    warp_by(&mut h.svm, 2 * win1 as i64 + 1);
+    send(&mut h.svm, &h.admin, withdraw_ix(h.admin.pubkey(), v, ata, dest, 1)).unwrap();
+    let refilled = read_vault(&h.svm, v);
+    assert_eq!(refilled.buckets[0].available, cap0 - 1);
+    assert_eq!(refilled.buckets[0].carry, 0);
+    assert_eq!(refilled.buckets[1].available, cap1 - 1);
+    assert_eq!(refilled.buckets[1].carry, 0);
 }
 
 #[test]
