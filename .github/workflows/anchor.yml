@@ -134,6 +134,7 @@ jobs:
           install-anchor: 'true'
           anchor-version: '1.2.1'
       - name: Display Versions
+        working-directory: ${{ runner.temp }}
         run: |
           solana -V
           # it's okay to use --force in github action since all programs are tested in isolation

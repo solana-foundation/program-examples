@@ -32,6 +32,10 @@ inputs:
     description: "Solana version: exact (e.g. '4.0.3') or channel ('stable' | 'beta')"
     required: false
     default: 'stable'
+  cargo-build-sbf-version:
+    description: 'cargo-build-sbf crate version, for Solana releases that do not bundle it (4.5+)'
+    required: false
+    default: '4.5.0'
   install-anchor:
     description: 'Install Anchor via AVM'
     required: false
@@ -111,7 +115,7 @@ runs:
         if [[ "$version" =~ ^[0-9] ]]; then
           resolved="$version"
           # Exact pins get a stable cache key
-          echo "cache_key=solana-${{ runner.os }}-v$resolved" >> $GITHUB_OUTPUT
+          echo "cache_key=solana-${{ runner.os }}-sbf${{ inputs.cargo-build-sbf-version }}-v$resolved" >> $GITHUB_OUTPUT
         else
           chmod +x "${{ github.action_path }}/scripts/channel-info.sh"
           read -r BETA_CHANNEL_LATEST_TAG STABLE_CHANNEL_LATEST_TAG <<< "$("${{ github.action_path }}/scripts/channel-info.sh")"
@@ -126,7 +130,7 @@ runs:
           fi
           resolved="${tag#v}"
           # Channels move: include year+week so the cache refreshes weekly
-          echo "cache_key=solana-${{ runner.os }}-v$resolved-$(date +%Y%V)" >> $GITHUB_OUTPUT
+          echo "cache_key=solana-${{ runner.os }}-sbf${{ inputs.cargo-build-sbf-version }}-v$resolved-$(date +%Y%V)" >> $GITHUB_OUTPUT
         fi
         echo "Using Solana CLI version $resolved"
         echo "install_version=v$resolved" >> $GITHUB_OUTPUT
@@ -163,6 +167,14 @@ runs:
       if: inputs.install-solana == 'true' && steps.cache-solana.outputs.cache-hit != 'true'
       shell: bash
       run: sh -c "$(curl -sSfL https://release.anza.xyz/${{ steps.solana-release.outputs.install_version }}/install)"
+
+    - name: Install cargo-build-sbf
+      if: inputs.install-solana == 'true' && steps.cache-solana.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        if [[ ! -x "$HOME/.local/share/solana/install/active_release/bin/cargo-build-sbf" ]]; then
+          cargo install cargo-build-sbf --version '${{ inputs.cargo-build-sbf-version }}' --locked --force
+        fi
 
     - name: Verify Solana version
       if: inputs.install-solana == 'true'
@@ -213,6 +225,9 @@ runs:
       if: inputs.install-anchor == 'true'
       id: check-anchor
       shell: bash
+      # Inside the repo, anchor resolves a Solana release from the root
+      # Cargo.lock's solana-program version, which may not exist.
+      working-directory: ${{ runner.temp }}
       run: |
         if command -v anchor &> /dev/null; then
           installed_version=$(anchor --version | awk '/^anchor-cli / {v=$2} END {print v}')
@@ -235,6 +250,7 @@ runs:
     - name: Install Anchor with AVM
       if: inputs.install-anchor == 'true' && ((steps.cache-anchor.outputs.cache-hit != 'true') || (steps.check-anchor.outputs.anchor_exists != 'true'))
       shell: bash
+      working-directory: ${{ runner.temp }}
       run: |
         echo "Installing Anchor v${{ inputs.anchor-version }} via AVM..."
         set -e
@@ -260,6 +276,7 @@ runs:
     - name: Verify Anchor installation
       if: inputs.install-anchor == 'true'
       shell: bash
+      working-directory: ${{ runner.temp }}
       run: |
         if ! command -v anchor &> /dev/null; then
           echo "ERROR: Anchor installation verification failed"
