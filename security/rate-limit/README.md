@@ -56,6 +56,8 @@ In `pinocchio/`, `load_mut` checks program ownership, exact length, discriminato
 | `0` initialize | `id: u64, kind0: u8, cap0: u64, win0: u64, kind1: u8, cap1: u64, win1: u64` | admin `[signer, writable]`, vault `[writable]`, mint, vault ATA `[writable]`, Token Program, Associated Token Program, System Program |
 | `1` withdraw   | `amount: u64`                                                               | admin `[signer]`, vault `[writable]`, vault ATA `[writable]`, destination token account `[writable]`, Token Program                   |
 
+The one-byte tags in the table are Pinocchio's. Anchor takes the same arguments and accounts in the same order, but identifies each instruction by the 8-byte discriminator in the IDL that `anchor build` writes to `target/idl/rate_limit.json`.
+
 ## How the token buckets refill
 
 On every `withdraw`, `Vault::refill_all` computes `elapsed = now - last_update` once and refills each bucket in `u128` via `accrued = capacity * elapsed + carry`. Because `capacity`, `elapsed`, and `carry` are `u64` values (with `carry < window_secs`), the math never overflows `u128`.
@@ -70,14 +72,16 @@ Refills are computed lazily on `withdraw`, so no crank is needed. To compute the
 
 ## Errors
 
-| Code | Name                 | Cause                                                                              |
-| ---- | -------------------- | ---------------------------------------------------------------------------------- |
-| 0    | `RateLimited`        | `withdraw` requested more than at least one bucket's current `available` allowance |
-| 1    | `InvalidLimits`      | `initialize` received a zero `capacity` or `window_secs`                           |
-| 2    | `InvalidAmount`      | `withdraw` with an amount of zero                                                  |
-| 3    | `InvalidDestination` | `withdraw` with the vault's own ATA as the destination                             |
+| Pinocchio | Anchor | Name                 | Cause                                                                              |
+| --------- | ------ | -------------------- | ---------------------------------------------------------------------------------- |
+| 0         | 6000   | `RateLimited`        | `withdraw` requested more than at least one bucket's current `available` allowance |
+| 1         | 6001   | `InvalidLimits`      | `initialize` received a zero `capacity` or `window_secs`                           |
+| 2         | 6002   | `InvalidAmount`      | `withdraw` with an amount of zero                                                  |
+| 3         | -      | `InvalidDestination` | `withdraw` with the vault's own ATA as the destination                             |
+| -         | 6003   | `Unauthorized`       | `withdraw` signed by a key other than the vault's admin                            |
+| -         | 6004   | `ArithmeticOverflow` | Bucket math overflowed                                                             |
 
-In `pinocchio/`, a signer other than the vault's admin gets `IncorrectAuthority`, a second `initialize` gets `AccountAlreadyInitialized`, and an account not owned by this program gets `InvalidAccountOwner`. In `anchor/`, custom `RateLimitError` codes start at `6000` (with `Unauthorized` for a non-admin signer), and Anchor's built-in account constraints reject duplicate mutable accounts, wrong owners, and re-initialization. Withdrawing more tokens than the vault ATA holds fails inside the SPL Token program with `InsufficientFunds`.
+In `pinocchio/`, a signer other than the vault's admin gets `IncorrectAuthority`, a second `initialize` gets `AccountAlreadyInitialized`, and an account not owned by this program gets `InvalidAccountOwner`. In `anchor/`, Anchor's built-in account constraints reject wrong owners, re-initialization, and duplicate mutable accounts, so withdrawing to the vault's own ATA gets `ConstraintDuplicateMutableAccount`. Withdrawing more tokens than the vault ATA holds fails inside the SPL Token program with `InsufficientFunds`.
 
 ## Limits worth knowing
 
