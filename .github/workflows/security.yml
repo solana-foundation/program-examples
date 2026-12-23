@@ -38,7 +38,7 @@ jobs:
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
-          node-version: lts/*
+          node-version: 26.15.1
       - name: Audit every pnpm-lock.yaml
         run: |
           status=0

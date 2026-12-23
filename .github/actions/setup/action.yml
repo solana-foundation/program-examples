@@ -15,7 +15,7 @@ inputs:
   node-version:
     description: 'Node.js version (ignored when node-version-file is set)'
     required: false
-    default: 'lts/*'
+    default: '26.15.1'
   node-version-file:
     description: 'Path to a version file (e.g. .nvmrc); overrides node-version'
     required: false
