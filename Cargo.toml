@@ -105,7 +105,7 @@ spl-token-2022-interface = "3.1.2"
 pinocchio = { version = "0.12.0", features = ["cpi", "copy", "account-resize"] }
 pinocchio-log = "0.5.1"
 pinocchio-system = "0.7.1"
-pinocchio-token = "0.8.0"
+pinocchio-token = "0.9.0"
 pinocchio-token-2022 = "0.5.1"
 pinocchio-associated-token-account = "0.6.0"
 
