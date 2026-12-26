@@ -4,11 +4,12 @@ This example program is written in Solana using only the Solana toolsuite.
 
 ## Setup
 
-1. Build the program with `cargo build-sbf`
-2. Run tests + local validator with `yarn test`
+1. Install dependencies with `pnpm install`
+2. Build the program and run tests with `pnpm build-and-test`
 
-## Debugging
+Tests run in-process with LiteSVM, so no local validator is needed.
 
-1. Start test validator with `yarn start-validator`
-2. Start listening to program logs with `solana config set -ul && solana logs`
-3. Run tests with `yarn run-tests`
+## Build and Deploy
+
+1. Build the program with `pnpm build`
+2. Deploy with `pnpm deploy`
